@@ -1,0 +1,66 @@
+# Maintainer: Torsten Keßler <tpkessler at archlinux dot org>
+# Maintainer: Christian Heusel <gromit@archlinux.org>
+# Contributor: acxz <akashpatel2008 at yahoo dot com>
+# Contributor: Olaf Leidinger <oleid@mescharet.de>
+# Contributor: Bruno Filipe <bmilreu@gmail.com>
+# Contributor: Jakub Okoński <jakub@okonski.org>
+# Contributor: Ranieri Althoff <ranisalt+aur at gmail.com>
+# Contributor: Alexandru M Stan <alex@hypertriangle.com>
+
+_pkgname=hsa-rocr
+pkgname=$_pkgname-therock-nightly
+pkgver=10.4.0a20261214
+pkgrel=1
+pkgdesc='HSA Runtime API and runtime for ROCm (TheRock nightly binaries)'
+arch=('x86_64')
+url='https://github.com/ROCm/rocm-systems'
+license=('NCSA')
+depends=(
+  'glibc'
+  'libgcc'
+  'libstdc++'
+  'pciutils'
+  'rocm-core'
+  'rocm-device-libs'
+  'rocprofiler-register'
+)
+provides=("$_pkgname=$pkgver" "hsakmt-roct=$pkgver")
+conflicts=("$_pkgname")
+replaces=('hsakmt-roct')
+# GPU family of the SDK build, as listed on https://nightly.repo.amd.com/rocm/core/tarball/
+_amdgpu_family=gfx120X-all
+_tarball="therock-dist-linux-$_amdgpu_family-$pkgver.tar.gz"
+source=("https://nightly.repo.amd.com/rocm/core/tarball/$_tarball")
+noextract=("$_tarball")
+sha256sums=('80be07d164ef87ac65b824837766ce9c53bb7ced1493ffef3bb567b018522bfe')
+# Upstream's binaries are packaged exactly as released
+options=(staticlibs !strip !debug)
+
+# This package's share of the SDK tarball, relative to the SDK root. An entry
+# that names a directory takes everything below it, and `*` also matches `/`.
+_files=(
+  include/hsa
+  include/hsakmt
+  lib/cmake/hsakmt
+  lib/cmake/hsa-runtime64
+  lib/libhsakmt.a
+  'lib/libhsa-runtime64.so*'
+  lib/pkgconfig/libhsakmt.pc
+  share/doc/rocr
+  # WSL/DXG backend of libhsakmt; its headers live in include/hsakmt
+  'lib/librocdxg.so*'
+  lib/cmake/rocdxg
+  lib/pkgconfig/librocdxg.pc
+  share/doc/rocdxg
+)
+
+package() {
+  # bsdtar fails on a pattern that matches nothing, so a layout change in a
+  # newer nightly stops the build instead of quietly shrinking the package.
+  # Archive members are stored as ./path.
+  install -d "$pkgdir/opt/rocm"
+  bsdtar -xf "$srcdir/$_tarball" -C "$pkgdir/opt/rocm" --no-same-owner "${_files[@]/#/./}"
+
+  install -Dm644 "$pkgdir/opt/rocm/share/doc/rocr/LICENSE.md" \
+    "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

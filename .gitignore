@@ -1,0 +1,9 @@
+# scripts/nightly.py: journal of bumped PKGBUILDs
+.nightly/
+__pycache__/
+
+# makepkg output when BUILDDIR, PKGDEST or LOGDEST are not set
+/*/src/
+/*/pkg/
+*.pkg.tar.*
+*.log

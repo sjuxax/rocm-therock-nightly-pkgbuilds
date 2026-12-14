@@ -1,0 +1,70 @@
+# Maintainer: Torsten Keßler <t dot kessler at posteo dot de>
+# Maintainer: Christian Heusel <gromit@archlinux.org>
+
+pkgname=hipfort
+pkgver=10.2.0
+pkgrel=1
+pkgdesc='Fortran interfaces for ROCm libraries'
+arch=('x86_64')
+url='https://rocm.docs.amd.com/projects/hipfort/en/latest/'
+license=('MIT')
+depends=(
+    'gcc-fortran'
+    'hip-runtime-amd'
+    'rocm-core'
+)
+makedepends=(
+    'cmake'
+    'hipblas'
+    'hipfft'
+    'hiprand'
+    'hipsolver'
+    'hipsparse'
+    'rocblas'
+    'rocfft'
+    'rocm-cmake'
+    'rocprofiler-sdk'
+    'rocrand'
+    'rocsolver'
+    'rocsparse'
+)
+optdepends=(
+    'hipblas: Fortran bindings'
+    'hipfft: Fortran bindings'
+    'hiprand: Fortran bindings'
+    'hipsolver: Fortran bindings'
+    'hipsparse: Fortran bindings'
+    'rocfft: Fortran bindings'
+    'rocprofiler-sdk: Fortran bindings for roctx'
+    'rocrand: Fortran bindings'
+    'rocsolver: Fortran bindings'
+)
+_git='https://github.com/ROCm/hipfort'
+# hipfort is not part of the therock releases
+source=("$pkgname-$pkgver.tar.gz::$_git/archive/rocm-$pkgver.tar.gz")
+sha256sums=('a7d5d3a72106f27b33393bad34b0b7895ebd63db99cb7c6b6ce23b94017ce284')
+_dirname="$pkgname-rocm-$pkgver"
+# Slim LTO objects in the static archives lose all code on strip and tie
+# them to one GCC version. The upstream RELEASE flags add -flto.
+options=(!lto)
+
+build() {
+    local cmake_args=(
+        -Wno-dev
+        -B build
+        -S "$_dirname"
+        -D CMAKE_BUILD_TYPE=None
+        -D CMAKE_INSTALL_PREFIX=/opt/rocm
+        # The install subdirectory lib/fortran/<compiler> is the compiler's
+        # file name; CMake would find f95
+        -D CMAKE_Fortran_COMPILER=gfortran
+    )
+    cmake "${cmake_args[@]}"
+    cmake --build build
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install build
+
+    install -Dm644 "$_dirname/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

@@ -1,0 +1,20 @@
+pkgbase = hiprt
+	pkgdesc = Ray Tracing Library for HIP
+	pkgver = 3.2.0.ceba893
+	pkgrel = 2
+	url = https://gpuopen.com/hiprt/
+	arch = x86_64
+	license = MIT
+	makedepends = git
+	makedepends = python
+	makedepends = cmake
+	makedepends = hip-runtime-amd
+	depends = rocm-core
+	depends = glibc
+	depends = libgcc
+	depends = libstdc++
+	optdepends = hip-runtime-amd: run on AMD GPUs
+	source = hiprt-3.2.0.ceba893::git+https://github.com/GPUOpen-LibrariesAndSDKs/HIPRT#tag=3.2.0.ceba893
+	sha256sums = f88bdce2bd963d1e3dfd9098f3063744e6fce027e0e14ff5d4940afba6ae942d
+
+pkgname = hiprt

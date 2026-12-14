@@ -1,0 +1,5 @@
+[hiprt]
+source = "github"
+github = "GPUOpen-LibrariesAndSDKs/HIPRT"
+use_latest_release = true
+include_prereleases = true

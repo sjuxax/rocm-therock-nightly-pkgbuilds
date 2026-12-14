@@ -1,0 +1,68 @@
+# Maintainer: Torsten Keßler <tpkessler at archlinux dot org>
+
+_pkgname=hipdnn
+pkgname=$_pkgname-therock-nightly
+pkgver=10.4.0a20261214
+pkgrel=1
+pkgdesc='Graph-based deep learning library for AMD GPUs (TheRock nightly binaries)'
+arch=('x86_64')
+url='https://github.com/ROCm/rocm-libraries/tree/develop/projects/hipdnn'
+license=('MIT')
+depends=(
+  'rocm-core'
+  'hip-runtime-amd'
+  'hipblaslt'
+  'miopen-hip'
+  'rocrand'
+  'glibc'
+  'libgcc'
+  'libstdc++'
+)
+provides=("$_pkgname=$pkgver")
+conflicts=("$_pkgname")
+# GPU family of the SDK build, as listed on https://nightly.repo.amd.com/rocm/core/tarball/
+_amdgpu_family=gfx120X-all
+_tarball="therock-dist-linux-$_amdgpu_family-$pkgver.tar.gz"
+source=("https://nightly.repo.amd.com/rocm/core/tarball/$_tarball")
+noextract=("$_tarball")
+sha256sums=('80be07d164ef87ac65b824837766ce9c53bb7ced1493ffef3bb567b018522bfe')
+# Upstream's binaries are packaged exactly as released
+options=(staticlibs !strip !debug)
+
+# This package's share of the SDK tarball, relative to the SDK root. An entry
+# that names a directory takes everything below it, and `*` also matches `/`.
+_files=(
+  'bin/hipdnn_*'
+  include/hipdnn
+  'lib/cmake/hipdnn_*'
+  lib/hipdnn_plugins
+  lib/libhipdnn_backend.so
+  share/doc/hipdnn
+  share/doc/hipdnn_frontend
+  share/doc/hip-kernel-provider
+  share/doc/hipblaslt-provider
+  share/doc/miopen-provider
+  share/hipdnn_flatbuffers_sdk
+  share/hipdnn_plugin_sdk
+  # Bundled FlatBuffers and nlohmann-json; the hipDNN SDK headers and CMake
+  # packages are built against these copies
+  bin/flatc
+  include/flatbuffers
+  lib/cmake/flatbuffers
+  lib/libflatbuffers.a
+  lib/pkgconfig/flatbuffers.pc
+  include/nlohmann
+  share/cmake/nlohmann_json
+  share/pkgconfig/nlohmann_json.pc
+)
+
+package() {
+  # bsdtar fails on a pattern that matches nothing, so a layout change in a
+  # newer nightly stops the build instead of quietly shrinking the package.
+  # Archive members are stored as ./path.
+  install -d "$pkgdir/opt/rocm"
+  bsdtar -xf "$srcdir/$_tarball" -C "$pkgdir/opt/rocm" --no-same-owner "${_files[@]/#/./}"
+
+  install -Dm644 "$pkgdir/opt/rocm/share/doc/hipdnn/LICENSE" \
+    "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

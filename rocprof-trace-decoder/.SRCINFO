@@ -1,0 +1,25 @@
+pkgbase = rocprof-trace-decoder-therock-nightly
+	pkgdesc = Decoder for AMD GPU thread traces recorded with rocprofiler-sdk (TheRock nightly binaries)
+	pkgver = 10.4.0a20261214
+	pkgrel = 1
+	url = https://github.com/ROCm/rocm-systems/tree/develop/projects/rocprof-trace-decoder
+	arch = x86_64
+	license = MIT
+	depends = comgr
+	depends = glibc
+	depends = libgcc
+	depends = libstdc++
+	depends = python
+	depends = python-pyelftools
+	depends = rocm-core
+	provides = rocprof-trace-decoder=10.4.0a20261214
+	conflicts = rocprof-trace-decoder
+	noextract = therock-dist-linux-gfx120X-all-10.4.0a20261214.tar.gz
+	options = !strip
+	options = !debug
+	source = https://nightly.repo.amd.com/rocm/core/tarball/therock-dist-linux-gfx120X-all-10.4.0a20261214.tar.gz
+	source = rocprof-trace-decoder-5c7464188b1677b234560d168d3d008140967c71-LICENSE::https://raw.githubusercontent.com/ROCm/rocm-systems/5c7464188b1677b234560d168d3d008140967c71/projects/rocprof-trace-decoder/LICENSE
+	sha256sums = 80be07d164ef87ac65b824837766ce9c53bb7ced1493ffef3bb567b018522bfe
+	sha256sums = 6d54dac4431fb7bfda0bbbdbe5ec5adb13055a79b64cd1c970d82701953667bd
+
+pkgname = rocprof-trace-decoder-therock-nightly

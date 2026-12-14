@@ -1,0 +1,61 @@
+# Maintainer: Jeff Cook <jeff@jeffcook.io>
+
+_pkgname=rocprofiler-compute
+pkgname=$_pkgname-therock-nightly
+pkgver=10.4.0a20261214
+pkgrel=1
+pkgdesc='ROCm Compute Profiler: performance profiling for ML and HPC workloads on AMD GPUs (TheRock nightly binaries)'
+arch=('x86_64')
+url='https://rocm.docs.amd.com/projects/rocprofiler-compute/en/latest/'
+license=('MIT')
+# The python-* modules are the ones libexec/rocprofiler-compute/requirements.txt
+# lists; upstream pins exact versions there, Arch ships whatever is current.
+depends=(
+  'rocm-core'
+  'amdsmi'
+  'comgr'
+  'hip-runtime-amd'
+  'rocprofiler-sdk'
+  'glibc'
+  'libgcc'
+  'libstdc++'
+  'python'
+  'python-numpy'
+  'python-pandas'
+  'python-plotly'
+  'python-yaml'
+  'python-rich'
+  'python-sqlalchemy'
+  'python-tabulate'
+)
+provides=("$_pkgname=$pkgver")
+conflicts=("$_pkgname")
+# GPU family of the SDK build, as listed on https://nightly.repo.amd.com/rocm/core/tarball/
+_amdgpu_family=gfx120X-all
+_tarball="therock-dist-linux-$_amdgpu_family-$pkgver.tar.gz"
+source=("https://nightly.repo.amd.com/rocm/core/tarball/$_tarball")
+noextract=("$_tarball")
+sha256sums=('80be07d164ef87ac65b824837766ce9c53bb7ced1493ffef3bb567b018522bfe')
+# Upstream's binaries are packaged exactly as released
+options=(!strip !debug)
+
+# This package's share of the SDK tarball, relative to the SDK root. An entry
+# that names a directory takes everything below it, and `*` also matches `/`.
+_files=(
+  bin/rocprof-compute
+  lib/rocprofiler-compute
+  libexec/rocprofiler-compute
+  share/doc/rocprofiler-compute
+  share/rocprofiler-compute
+)
+
+package() {
+  # bsdtar fails on a pattern that matches nothing, so a layout change in a
+  # newer nightly stops the build instead of quietly shrinking the package.
+  # Archive members are stored as ./path.
+  install -d "$pkgdir/opt/rocm"
+  bsdtar -xf "$srcdir/$_tarball" -C "$pkgdir/opt/rocm" --no-same-owner "${_files[@]/#/./}"
+
+  install -Dm644 "$pkgdir/opt/rocm/share/doc/rocprofiler-compute/LICENSE.md" \
+    "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

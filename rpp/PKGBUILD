@@ -1,0 +1,51 @@
+# Maintainer: Torsten Keßler <tpkessler at archlinux dot org>
+# Maintainer: Christian Heusel <gromit@archlinux.org>
+
+_pkgname=rpp
+pkgname=$_pkgname-therock-nightly
+# Arch's rpp carries this epoch. It goes into provides so versioned dependencies
+# on the Arch name stay satisfiable. The package itself has none: the ':' it puts
+# into the file name does not survive a GitHub release upload.
+_arch_epoch=1
+pkgver=10.4.0a20261214
+pkgrel=1
+pkgdesc="AMD ROCm Performance Primitives (TheRock nightly binaries)"
+arch=('x86_64')
+url="https://rocm.docs.amd.com/projects/rpp/en/latest/"
+license=('MIT')
+depends=('rocm-core' 'hip-runtime-amd' 'rocm-openmp' 'libgcc' 'libstdc++' 'glibc')
+provides=("$_pkgname=$_arch_epoch:$pkgver")
+conflicts=("$_pkgname")
+# GPU family of the SDK build, as listed on https://nightly.repo.amd.com/rocm/core/tarball/
+_amdgpu_family=gfx120X-all
+_tarball="therock-dist-linux-$_amdgpu_family-$pkgver.tar.gz"
+source=("https://nightly.repo.amd.com/rocm/core/tarball/$_tarball")
+noextract=("$_tarball")
+sha256sums=('80be07d164ef87ac65b824837766ce9c53bb7ced1493ffef3bb567b018522bfe')
+# Upstream's binaries are packaged exactly as released
+options=(!strip !debug)
+
+# This package's share of the SDK tarball, relative to the SDK root. An entry
+# that names a directory takes everything below it, and `*` also matches `/`.
+_files=(
+  include/rpp
+  lib/cmake/rpp
+  'lib/librpp.so*'
+  share/doc/rpp
+  share/doc/rpp-asan
+  share/rpp
+  # Bundled half-precision header that the rpp headers include
+  include/half
+  share/doc/half
+)
+
+package() {
+  # bsdtar fails on a pattern that matches nothing, so a layout change in a
+  # newer nightly stops the build instead of quietly shrinking the package.
+  # Archive members are stored as ./path.
+  install -d "$pkgdir/opt/rocm"
+  bsdtar -xf "$srcdir/$_tarball" -C "$pkgdir/opt/rocm" --no-same-owner "${_files[@]/#/./}"
+
+  install -Dm644 "$pkgdir/opt/rocm/share/doc/rpp/LICENSE" \
+    "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

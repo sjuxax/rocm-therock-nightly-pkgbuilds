@@ -1,0 +1,60 @@
+# Maintainer: Torsten Keßler <tpkessler@archlinux.org>
+# Contributor: HurricanePootis <hurricanepootis@protonmail.com>
+
+pkgname=hiprt
+pkgver=3.2.0.ceba893
+# For the calculation of the HIPRT_VERSION, see
+# https://github.com/GPUOpen-LibrariesAndSDKs/HIPRT/blob/0629d08568fff39f9a36bf9ee800fc7bac5bb096/CMakeLists.txt#L262
+# For zero padding, see
+# https://github.com/GPUOpen-LibrariesAndSDKs/HIPRT/blob/0629d08568fff39f9a36bf9ee800fc7bac5bb096/CMakeLists.txt#L265-L266
+_libver=$(awk -F "." '{printf "%05d\n", $1 * 1000 + $2}' <<< $pkgver)
+pkgrel=2
+pkgdesc="Ray Tracing Library for HIP"
+arch=('x86_64')
+url="https://gpuopen.com/hiprt/"
+license=('MIT')
+# rocm-core adds /opt/rocm/lib to the linker path.
+# libhiprt loads libamdhip64 and libhiprtc with dlopen.
+depends=('rocm-core' 'glibc' 'libgcc' 'libstdc++')
+makedepends=('git' 'python' 'cmake' 'hip-runtime-amd')
+optdepends=('hip-runtime-amd: run on AMD GPUs')
+source=("$pkgname-$pkgver::git+https://github.com/GPUOpen-LibrariesAndSDKs/HIPRT#tag=$pkgver")
+sha256sums=('f88bdce2bd963d1e3dfd9098f3063744e6fce027e0e14ff5d4940afba6ae942d')
+
+prepare() {
+	# Without a shebang, CMake's execute_process fails with "exec format error"
+	# and does not generate the baked kernel headers.
+	sed -i '1i #!/bin/sh' "$pkgname-$pkgver"/tools/bakeKernel.sh
+}
+
+build() {
+	local cmake_args=(
+		-Wno-dev
+		-S "$pkgname-$pkgver"
+		-B build
+		-D CMAKE_BUILD_TYPE=Release
+		-D HIP_PATH=/opt/rocm
+		-D BAKE_KERNEL=OFF
+		-D BAKE_COMPILED_KERNEL=OFF
+		-D BITCODE=ON
+		-D PRECOMPILE=ON
+		-D NO_UNITTEST=ON
+		-D FORCE_DISABLE_CUDA=ON
+		-D CMAKE_INSTALL_PREFIX=/opt/rocm
+	)
+	cmake "${cmake_args[@]}"
+	cmake --build build
+}
+
+package() {
+	DESTDIR="$pkgdir" cmake --install build
+
+	# HIPRT library and GPU kernel files are installed to the bin folder,
+	# so we have to move them manually.
+	install -dm755 "$pkgdir"/opt/rocm/lib
+	mv -v "$pkgdir"/opt/rocm/bin/* "$pkgdir"/opt/rocm/lib
+	rmdir "$pkgdir"/opt/rocm/bin
+	ln -vs /opt/rocm/lib/libhiprt${_libver}64.so "${pkgdir}"/opt/rocm/lib/libhiprt64.so
+
+	install -Dm644 "$pkgname-$pkgver"/license.txt "$pkgdir"/usr/share/licenses/"$pkgname"/LICENSE
+}

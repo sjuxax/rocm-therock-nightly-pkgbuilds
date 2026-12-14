@@ -1,0 +1,78 @@
+# Maintainer: Torsten Keßler <tpkessler at archlinux dot org>
+# Maintainer: Christian Heusel <gromit@archlinux.org>
+# Contributor: Greg Land <landjgregory at gmail dot com>
+
+_pkgname=rocm-core
+pkgname=$_pkgname-therock-nightly
+pkgver=10.4.0a20261214
+pkgrel=1
+pkgdesc='AMD ROCm core package (version files) (TheRock nightly binaries)'
+arch=('x86_64')
+url='https://rocm.docs.amd.com/en/latest/'
+license=('MIT')
+depends=('glibc' 'libgcc' 'libstdc++')
+optdepends=(
+  'python: rdhc and runpath_to_rpath.py'
+  'python-prettytable: rdhc'
+  'python-pyaml: rdhc'
+)
+provides=("$_pkgname=$pkgver")
+conflicts=("$_pkgname")
+# GPU family of the SDK build, as listed on https://nightly.repo.amd.com/rocm/core/tarball/
+_amdgpu_family=gfx120X-all
+_tarball="therock-dist-linux-$_amdgpu_family-$pkgver.tar.gz"
+source=("https://nightly.repo.amd.com/rocm/core/tarball/$_tarball"
+        'rocm-ld.conf'
+        'rocm-profile.sh'
+        'rocm.fish')
+noextract=("$_tarball")
+b2sums=('b2def072f11f045715b6f15dbfd2e23f22e4cabb2f516f894c13d1cec107dc78366630d61799514a0d34177474333e8ac462e5fe1118604465197f83f1a3755b'
+        'd045c357d8e7e8a4840ab137404f12cd08419444ffc478046c13ed3bd13a5d33358c1443bf76ee571a7a062454e2bdda1a5507a70edbd001bce004f18775e4b2'
+        '4372bcbe97d7c95d4918ad4beacc4fe9bfc8bfb8cafcf08d9ebbcba7df3e3bf535ff51f90c2d0f653858b0ae03b108ac3cb32b61b4ecac3abb609acc06be3ee3'
+        '16bae84aeb429a298d548945860102be13b80b06f823abae13fd37a9d3b571de732f2e304fe67625520b414595fd070944dd29855b0405883d713b5a966c66b9')
+# Upstream's binaries are packaged exactly as released
+options=(staticlibs !strip !debug)
+
+# This package's share of the SDK tarball, relative to the SDK root. An entry
+# that names a directory takes everything below it, and `*` also matches `/`.
+_files=(
+  .info
+  include/rocm-core
+  'lib/librocm-core.so*'
+  lib/cmake/rocm-core
+  lib/rocmmod
+  libexec/rocm-core
+  share/doc/rocm-core
+  share/doc/NOTICES.txt
+  share/therock
+  # Third-party libraries upstream bundles; every prebuilt component links
+  # against these instead of the system copies
+  lib/rocm_sysdeps
+  # Loader for the per-GPU kernel packs in /opt/rocm/.kpack
+  'lib/librocm_kpack.so*'
+  include/rocm_kpack
+  lib/cmake/rocm-kpack
+  # Third-party development files upstream ships that nothing in the SDK consumes
+  include/elfio
+  share/elfio
+  include/lttngh
+  include/tracelogging
+  lib/cmake/tracelogging
+  lib/liblttngh.a
+  share/doc/tracelogging
+)
+
+package() {
+  # bsdtar fails on a pattern that matches nothing, so a layout change in a
+  # newer nightly stops the build instead of quietly shrinking the package.
+  # Archive members are stored as ./path.
+  install -d "$pkgdir/opt/rocm"
+  bsdtar -xf "$srcdir/$_tarball" -C "$pkgdir/opt/rocm" --no-same-owner "${_files[@]/#/./}"
+
+  install -Dm644 rocm-ld.conf "$pkgdir/etc/ld.so.conf.d/rocm.conf"
+  install -Dm644 rocm-profile.sh "$pkgdir/etc/profile.d/rocm.sh"
+  install -Dm644 rocm.fish -t "$pkgdir/usr/share/fish/vendor_conf.d"
+
+  install -Dm644 "$pkgdir/opt/rocm/share/doc/rocm-core/LICENSE.md" \
+    "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

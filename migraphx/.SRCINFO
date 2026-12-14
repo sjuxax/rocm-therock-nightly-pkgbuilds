@@ -1,0 +1,30 @@
+pkgbase = migraphx
+	pkgdesc = AMD's graph optimization engine
+	pkgver = 10.2
+	pkgrel = 3
+	url = https://rocm.docs.amd.com/projects/AMDMIGraphX/en/latest/
+	arch = x86_64
+	license = MIT AND (Apache-2.0 WITH LLVM-exception OR NCSA)
+	makedepends = git
+	makedepends = cmake
+	makedepends = ninja
+	makedepends = rocm-cmake
+	makedepends = rocm-toolchain
+	makedepends = rocm-llvm
+	makedepends = eigen
+	makedepends = nlohmann-json
+	makedepends = pybind11
+	depends = rocm-core
+	depends = miopen-hip
+	depends = rocblas
+	depends = hip-runtime-amd
+	depends = protobuf
+	depends = msgpack-cxx
+	depends = sqlite
+	options = !lto
+	source = migraphx::git+https://github.com/ROCm/AMDMIGraphX#tag=rocm-10.2
+	source = migraphx-rocmlir::git+https://github.com/ROCm/rocmlirTriton#commit=f347064fea12aa0ab325e1244b65766652a2530c
+	sha256sums = d8f1d291fb0b89aa664159f1c9254d7dae5bbc9934417968883484ff3b2d7631
+	sha256sums = d9efa5218d5b1282dcd78389a938beb0e244408a249fe0ee91731dff19047781
+
+pkgname = migraphx

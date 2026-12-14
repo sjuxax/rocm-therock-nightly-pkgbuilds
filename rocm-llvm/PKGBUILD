@@ -1,0 +1,286 @@
+# Maintainer: Torsten Keßler <tpkessler at archlinux dot org>
+# Maintainer: Christian Heusel <gromit@archlinux.org>
+# Contributor: acxz <akashpatel2008 at yahoo dot com>
+
+pkgbase=rocm-llvm-therock-nightly
+pkgname=(rocm-llvm-therock-nightly rocm-llvm-libs-therock-nightly rocm-mlir-libs-therock-nightly
+         rocm-llvm-tools-therock-nightly rocm-llvm-headers-therock-nightly
+         rocm-llvm-static-therock-nightly rocm-flang-therock-nightly
+         rocm-device-libs-therock-nightly comgr-therock-nightly)
+# Arch's rocm-llvm packages carry this epoch. It goes into provides so versioned
+# dependencies on the Arch names stay satisfiable. The packages themselves have
+# none: the ':' it puts into file names does not survive a GitHub release upload.
+_arch_epoch=2
+pkgver=10.4.0a20261214
+pkgrel=1
+arch=('x86_64')
+url='https://rocm.docs.amd.com/en/latest/reference/rocmcc.html'
+# GPU family of the SDK build, as listed on https://nightly.repo.amd.com/rocm/core/tarball/
+_amdgpu_family=gfx120X-all
+_tarball="therock-dist-linux-$_amdgpu_family-$pkgver.tar.gz"
+# Upstream's tarball carries no license file for the device libraries
+_license_commit=5f9fa83246b2f012e9dc58cdfda116bbdd4e9df1
+source=("https://nightly.repo.amd.com/rocm/core/tarball/$_tarball"
+        "rocm-device-libs-$_license_commit-LICENSE.TXT::https://raw.githubusercontent.com/ROCm/llvm-project/$_license_commit/amd/device-libs/LICENSE.TXT")
+noextract=("$_tarball")
+sha256sums=('80be07d164ef87ac65b824837766ce9c53bb7ced1493ffef3bb567b018522bfe'
+            'a4e8e3ba6e9255928a29d3085f929de402e61413cb0c49276e16b558effa8a2a')
+# Upstream's binaries are packaged exactly as released
+options=(staticlibs !strip !debug)
+
+# Paths are relative to the SDK root. An entry that names a directory takes
+# everything below it, and `*` also matches `/`.
+_llvm_files=(
+    lib/llvm
+    llvm
+    'bin/amdclang*'
+    bin/amdflang
+    bin/amdlld
+    bin/amdllvm
+    bin/offload-arch
+    lib/cmake/clang
+    lib/cmake/lld
+    lib/cmake/llvm
+)
+_device_libs_files=(
+    amdgcn
+    lib/llvm/amdgcn
+    lib/cmake/AMDDeviceLibs
+    lib/llvm/lib/cmake/AMDDeviceLibs
+)
+_comgr_files=(
+    include/amd_comgr
+    lib/cmake/amd_comgr
+    'lib/libamd_comgr.so*'
+    share/doc/amd_comgr
+)
+# The OpenMP runtime lives inside lib/llvm but belongs to the rocm-openmp
+# package. Keep this list identical to _files in that PKGBUILD.
+_exclude_files=(
+    lib/llvm/bin/gpurun
+    lib/llvm/bin/llvm-omp-kernel-replay
+    lib/llvm/bin/llvm-offload-device-info
+    lib/llvm/include/offload
+    lib/llvm/lib/cmake/openmp
+    'lib/llvm/lib/libLLVMOffload*.so*'
+    lib/llvm/lib/libarcher.so
+    'lib/llvm/lib/libgomp.so*'
+    lib/llvm/lib/libiomp5.so
+    lib/llvm/lib/libomp.so
+    'lib/llvm/lib/libomptarget.so*'
+    lib/llvm/lib/x86_64-unknown-linux-gnu/cmake/openmp
+    'lib/llvm/lib/x86_64-unknown-linux-gnu/libLLVMOffload*.so*'
+    'lib/llvm/lib/x86_64-unknown-linux-gnu/libarcher*'
+    'lib/llvm/lib/x86_64-unknown-linux-gnu/libgomp.so*'
+    lib/llvm/lib/x86_64-unknown-linux-gnu/libiomp5.so
+    'lib/llvm/lib/x86_64-unknown-linux-gnu/libomp*.so*'
+    lib/llvm/lib/amdgpu-amd-amdhsa/libompdevice.a
+    lib/llvm/lib/amdgpu-amd-amdhsa/libomptarget-amdgpu.bc
+    'lib/llvm/lib/clang/*/include/omp*.h'
+    'lib/llvm/lib/clang/*/finclude/flang/*/omp_lib*'
+)
+
+# Unpack the given SDK paths into $pkgdir/opt/rocm. bsdtar fails on a pattern
+# that matches nothing, so a layout change in a newer nightly stops the build
+# instead of quietly shrinking a package. Archive members are stored as ./path.
+_extract() {
+    install -d "$pkgdir/opt/rocm"
+    bsdtar -xf "$srcdir/$_tarball" -C "$pkgdir/opt/rocm" --no-same-owner "$@"
+}
+
+# Binaries that make up the usable compiler, taken from the rocm-llvm-core
+# package definition in ROCm's build_lightning.sh. Everything else in bin/ is
+# development tooling and goes to rocm-llvm-tools.
+_core_bin=(amd-llvm-spirv amdgpu-arch amdgpu-offload-arch amdlld amdllvm
+           amdclang amdclang++ amdclang-cl amdclang-cpp
+           clang clang++ clang-cl clang-cpp clang-build-select-link
+           clang-offload-bundler clang-offload-packager clang-offload-wrapper
+           clang-linker-wrapper clang-nvlink-wrapper clang-sycl-linker
+           ld64.lld ld.lld lld lld-link wasm-ld
+           llc opt llvm-ar llvm-bitcode-strip llvm-dwarfdump llvm-install-name-tool
+           llvm-link llvm-mc llvm-objcopy llvm-objdump llvm-offload-binary llvm-otool llvm-ranlib
+           llvm-readelf llvm-readobj llvm-strip llvm-symbolizer
+           nvidia-arch nvptx-arch offload-arch)
+
+package_rocm-llvm-therock-nightly() {
+    pkgdesc='Radeon Open Compute - LLVM toolchain (clang, lld) (TheRock nightly binaries)'
+    license=('Apache-2.0 WITH LLVM-exception')
+    depends=('rocm-llvm-libs' 'rocm-core' 'glibc' 'libgcc' 'libstdc++')
+    optdepends=('rocm-flang: Fortran compiler'
+                'rocm-llvm-headers: LLVM headers'
+                'rocm-llvm-static: LLVM static libraries and CMake config'
+                'rocm-llvm-tools: LLVM development tools'
+                'rocm-openmp: OpenMP host runtime and GPU offloading')
+    provides=("rocm-llvm=$_arch_epoch:$pkgver")
+    conflicts=('rocm-llvm')
+
+    _extract "${_exclude_files[@]/#/--exclude=./}" "${_device_libs_files[@]/#/--exclude=./}" \
+        "${_llvm_files[@]/#/./}"
+
+    # Install everything here, then move each subset to $_split/<pkg>; what stays is rocm-llvm
+    local _llvm="$pkgdir/opt/rocm/lib/llvm" _split="$srcdir/split"
+    # The versioned binaries are named after the LLVM major version (clang-22),
+    # which is unrelated to pkgver. Read it back from the resource directory.
+    local _major
+    _major=$(find "$_llvm/lib/clang" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | head -1)
+
+    rm -rf "$_split"
+    install -d "$_split"/{libs/lib,mlir/lib,tools/bin,tools/lib,headers,static/lib,flang/bin,flang/resource,flang/rocm-bin}
+
+    # Only the two libraries actually loaded at runtime go to rocm-llvm-libs:
+    # libLLVM.so and libclang-cpp.so are what the compiler binaries and comgr
+    # link against.
+    find "$_llvm/lib" -maxdepth 1 \( -name 'libLLVM.so*' -o -name 'libLLVM-*.so' -o -name 'libclang-cpp.so*' \) \
+        -exec mv -t "$_split/libs/lib/" {} +
+
+    # libMLIR.so is needed by flang and by the mlir-* tools, but by nothing in
+    # the core compiler, so it gets its own package instead of being pulled in
+    # by every rocm-llvm install.
+    find "$_llvm/lib" -maxdepth 1 \( -name 'libMLIR*.so*' -o -name 'libmlir_*.so*' \) \
+        -exec mv -t "$_split/mlir/lib/" {} +
+
+    # libclang.so is the C API for tooling; nothing in the ROCm stack loads it.
+    # libunwind.so is a link into the per-target runtime directory, which stays here.
+    find "$_llvm/lib" -maxdepth 1 -name '*.so*' ! -name 'libunwind.so*' \
+        -exec mv -t "$_split/tools/lib/" {} +
+
+    find "$_llvm/bin" -maxdepth 1 \( -name 'flang*' -o -name 'amdflang*' -o -name bbc \
+        -o -name fir-opt -o -name tco \) -exec mv -t "$_split/flang/bin/" {} +
+    mv "$_llvm/include/flang" "$_split/flang/"
+    mv "$pkgdir/opt/rocm/bin/amdflang" "$_split/flang/rocm-bin/"
+    # --parents keeps the lib/clang/<major>/lib/<triple>/ path below resource/
+    cd "$_llvm"
+    find lib/clang -name 'libflang_rt.*' -exec cp -a --parents -t "$_split/flang/resource/" {} +
+    find lib/clang -name 'libflang_rt.*' -delete
+    cd "$srcdir"
+
+    # Headers -> rocm-llvm-headers. The libc++ and GPU libc headers stay: they
+    # belong to the runtimes clang links against, not to LLVM development.
+    install -d "$_split/runtime-include"
+    mv "$_llvm"/include/{c++,amdgpu-amd-amdhsa} "$_split/runtime-include/"
+    mv "$_llvm"/include "$_split/headers/"
+    mv "$_split/runtime-include" "$_llvm/include"
+
+    # Static libraries and CMake config -> rocm-llvm-static. The CMake files
+    # reference *.a files, so they ship together.
+    mv "$_llvm"/lib/cmake "$_llvm"/lib/pkgconfig "$_split/static/lib/"
+    find "$_llvm/lib" -maxdepth 1 -name '*.a' -exec mv -t "$_split/static/lib/" {} +
+    # /opt/rocm/lib/cmake/{clang,lld,llvm} forward to the configs moved above
+    mv "$pkgdir/opt/rocm/lib/cmake" "$_split/static/cmake"
+
+    # Remaining binaries (llvm-*, mlir-*, tblgen, FileCheck, ...) -> rocm-llvm-tools
+    # A binary missing from _core_bin moves to rocm-llvm-tools. The *.cfg files
+    # are the driver configuration clang reads from next to its binary.
+    local _b _keep=(! -name '*.cfg')
+    for _b in "${_core_bin[@]}" "clang-$_major" "amdclang-$_major"; do
+        _keep+=(! -name "$_b")
+    done
+    find "$_llvm/bin" -mindepth 1 -maxdepth 1 "${_keep[@]}" -exec mv -t "$_split/tools/bin/" {} +
+}
+
+package_rocm-llvm-libs-therock-nightly() {
+    pkgdesc='Radeon Open Compute - LLVM runtime libraries (TheRock nightly binaries)'
+    license=('Apache-2.0 WITH LLVM-exception')
+    depends=('rocm-core' 'glibc' 'libgcc' 'libstdc++')
+    provides=("rocm-llvm-libs=$_arch_epoch:$pkgver")
+    conflicts=('rocm-llvm-libs')
+
+    install -d "$pkgdir/opt/rocm/lib/llvm/lib"
+    cp -P "$srcdir"/split/libs/lib/* "$pkgdir/opt/rocm/lib/llvm/lib/"
+}
+
+package_rocm-mlir-libs-therock-nightly() {
+    pkgdesc='Radeon Open Compute - MLIR runtime libraries (TheRock nightly binaries)'
+    license=('Apache-2.0 WITH LLVM-exception')
+    depends=('rocm-llvm-libs' 'glibc' 'libgcc' 'libstdc++')
+    provides=("rocm-mlir-libs=$_arch_epoch:$pkgver")
+    conflicts=('rocm-mlir-libs')
+
+    install -d "$pkgdir/opt/rocm/lib/llvm/lib"
+    cp -P "$srcdir"/split/mlir/lib/* "$pkgdir/opt/rocm/lib/llvm/lib/"
+}
+
+package_rocm-llvm-tools-therock-nightly() {
+    pkgdesc='Radeon Open Compute - LLVM development tools (TheRock nightly binaries)'
+    license=('Apache-2.0 WITH LLVM-exception')
+    depends=("rocm-llvm-therock-nightly=$pkgver-$pkgrel" 'rocm-llvm-libs' 'rocm-mlir-libs')
+    provides=("rocm-llvm-tools=$_arch_epoch:$pkgver")
+    conflicts=('rocm-llvm-tools')
+
+    install -d "$pkgdir/opt/rocm/lib/llvm"
+    cp -a "$srcdir"/split/tools/bin "$pkgdir/opt/rocm/lib/llvm/"
+    cp -a "$srcdir"/split/tools/lib "$pkgdir/opt/rocm/lib/llvm/"
+}
+
+package_rocm-llvm-headers-therock-nightly() {
+    pkgdesc='Radeon Open Compute - LLVM headers (TheRock nightly binaries)'
+    license=('Apache-2.0 WITH LLVM-exception')
+    depends=("rocm-llvm-therock-nightly=$pkgver-$pkgrel")
+    provides=("rocm-llvm-headers=$_arch_epoch:$pkgver")
+    conflicts=('rocm-llvm-headers')
+
+    install -d "$pkgdir/opt/rocm/lib/llvm"
+    cp -a "$srcdir"/split/headers/include "$pkgdir/opt/rocm/lib/llvm/"
+}
+
+package_rocm-llvm-static-therock-nightly() {
+    pkgdesc='Radeon Open Compute - LLVM static libraries and CMake configuration (TheRock nightly binaries)'
+    license=('Apache-2.0 WITH LLVM-exception')
+    # The CMake export files also check for include/ and the tools (llvm-tblgen, ...)
+    depends=("rocm-llvm-headers-therock-nightly=$pkgver-$pkgrel"
+             "rocm-llvm-tools-therock-nightly=$pkgver-$pkgrel")
+    # FlangTargets-release.cmake checks for files from rocm-flang
+    optdepends=('rocm-flang: find_package(Flang)')
+    provides=("rocm-llvm-static=$_arch_epoch:$pkgver")
+    conflicts=('rocm-llvm-static')
+
+    install -d "$pkgdir/opt/rocm/lib/llvm"
+    cp -a "$srcdir"/split/static/lib "$pkgdir/opt/rocm/lib/llvm/"
+    cp -a "$srcdir"/split/static/cmake "$pkgdir/opt/rocm/lib/cmake"
+}
+
+package_rocm-flang-therock-nightly() {
+    pkgdesc='Radeon Open Compute - Fortran compiler (TheRock nightly binaries)'
+    license=('Apache-2.0 WITH LLVM-exception')
+    # flang links libMLIR.so, hence rocm-mlir-libs, and libquadmath for REAL(16).
+    depends=("rocm-llvm-therock-nightly=$pkgver-$pkgrel" 'rocm-llvm-libs' 'rocm-mlir-libs'
+             'glibc' 'libgcc' 'libquadmath' 'libstdc++')
+    optdepends=('rocm-openmp: OpenMP GPU offloading from Fortran')
+    provides=("rocm-flang=$_arch_epoch:$pkgver")
+    conflicts=('rocm-flang')
+
+    install -d "$pkgdir/opt/rocm/lib/llvm/include"
+    cp -a "$srcdir"/split/flang/bin "$pkgdir/opt/rocm/lib/llvm/"
+    cp -a "$srcdir/split/flang/flang" "$pkgdir/opt/rocm/lib/llvm/include/flang"
+    cp -a "$srcdir"/split/flang/resource/. "$pkgdir/opt/rocm/lib/llvm/"
+
+    # amdflang is dispatched through amdllvm, which lives in rocm-llvm
+    install -d "$pkgdir/opt/rocm/bin"
+    cp -a "$srcdir"/split/flang/rocm-bin/amdflang "$pkgdir/opt/rocm/bin/"
+}
+
+package_rocm-device-libs-therock-nightly() {
+    pkgdesc='AMD specific device-side language runtime libraries (TheRock nightly binaries)'
+    license=('NCSA')
+    depends=('rocm-core')
+    provides=("rocm-device-libs=$_arch_epoch:$pkgver")
+    conflicts=('rocm-device-libs')
+
+    _extract "${_device_libs_files[@]/#/./}"
+    install -Dm644 "$srcdir/rocm-device-libs-$_license_commit-LICENSE.TXT" \
+        "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
+
+package_comgr-therock-nightly() {
+    pkgdesc='AMDGPU GPU Code Object Manager (TheRock nightly binaries)'
+    license=('NCSA')
+    # comgr links LLVM statically and embeds the clang headers, so it needs no
+    # file of rocm-llvm at run time.
+    depends=('glibc' 'libgcc' 'libstdc++' 'rocm-core' 'rocm-device-libs')
+    provides=("comgr=$_arch_epoch:$pkgver")
+    conflicts=('comgr')
+
+    _extract "${_comgr_files[@]/#/./}"
+    install -Dm644 "$pkgdir/opt/rocm/share/doc/amd_comgr/LICENSE.txt" \
+        "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

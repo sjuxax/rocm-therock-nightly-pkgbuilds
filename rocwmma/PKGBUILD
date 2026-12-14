@@ -1,0 +1,44 @@
+# Maintainer: Torsten Keßler <tpkessler at archlinux dot org>
+# Maintainer: Christian Heusel <gromit@archlinux.org>
+
+_pkgname=rocwmma
+pkgname=$_pkgname-therock-nightly
+pkgver=10.4.0a20261214
+pkgrel=1
+pkgdesc='Library for accelerating mixed precision matrix multiplication (TheRock nightly binaries)'
+arch=('x86_64')
+url='https://rocm.docs.amd.com/projects/rocWMMA/en/latest/'
+license=('MIT')
+depends=('hip-runtime-amd' 'openmp' 'rocblas' 'rocm-core')
+provides=("$_pkgname=$pkgver")
+conflicts=("$_pkgname")
+# GPU family of the SDK build, as listed on https://nightly.repo.amd.com/rocm/core/tarball/
+_amdgpu_family=gfx120X-all
+_tarball="therock-dist-linux-$_amdgpu_family-$pkgver.tar.gz"
+# Upstream's tarball carries no license file for this component
+_license_commit=0e3ed5a9a18a7afa2183ab9ca0e1618cb64b1b9a
+source=("https://nightly.repo.amd.com/rocm/core/tarball/$_tarball"
+        "$_pkgname-$_license_commit-LICENSE.md::https://raw.githubusercontent.com/ROCm/rocm-libraries/$_license_commit/projects/rocwmma/LICENSE.md")
+noextract=("$_tarball")
+sha256sums=('80be07d164ef87ac65b824837766ce9c53bb7ced1493ffef3bb567b018522bfe'
+            '342099106d22bc3c459d5b6eb724a95b4d9205485996f206836ef8b5944af35c')
+# Upstream's binaries are packaged exactly as released
+options=(!strip !debug)
+
+# This package's share of the SDK tarball, relative to the SDK root. An entry
+# that names a directory takes everything below it, and `*` also matches `/`.
+_files=(
+    include/rocwmma
+    lib/cmake/rocwmma
+)
+
+package() {
+    # bsdtar fails on a pattern that matches nothing, so a layout change in a
+    # newer nightly stops the build instead of quietly shrinking the package.
+    # Archive members are stored as ./path.
+    install -d "$pkgdir/opt/rocm"
+    bsdtar -xf "$srcdir/$_tarball" -C "$pkgdir/opt/rocm" --no-same-owner "${_files[@]/#/./}"
+
+    install -Dm644 "$srcdir/$_pkgname-$_license_commit-LICENSE.md" \
+      "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

@@ -1,0 +1,26 @@
+pkgbase = rocshmem-therock-nightly
+	pkgdesc = ROCm OpenSHMEM, GPU-centric networking from inside HIP kernels (TheRock nightly binaries)
+	pkgver = 10.4.0a20261214
+	pkgrel = 1
+	url = https://rocm.docs.amd.com/projects/rocSHMEM/en/latest/
+	arch = x86_64
+	license = MIT
+	depends = glibc
+	depends = hip-runtime-amd
+	depends = hsa-rocr
+	depends = libgcc
+	depends = libstdc++
+	depends = rocm-core
+	depends = rocprofiler-register
+	optdepends = openmpi: reverse offload backend and MPI bootstrap
+	optdepends = amdsmi: detection of GPU fabric (pod) topology
+	provides = rocshmem=10.4.0a20261214
+	conflicts = rocshmem
+	noextract = therock-dist-linux-gfx120X-all-10.4.0a20261214.tar.gz
+	options = staticlibs
+	options = !strip
+	options = !debug
+	source = https://nightly.repo.amd.com/rocm/core/tarball/therock-dist-linux-gfx120X-all-10.4.0a20261214.tar.gz
+	sha256sums = 80be07d164ef87ac65b824837766ce9c53bb7ced1493ffef3bb567b018522bfe
+
+pkgname = rocshmem-therock-nightly

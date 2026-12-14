@@ -1,0 +1,45 @@
+# Maintainer: Torsten Keßler <tpkessler at archlinux dot org>
+
+_pkgname=hiptensor
+pkgname=$_pkgname-therock-nightly
+pkgver=10.4.0a20261214
+pkgrel=1
+pkgdesc='AMD’s C++ library for accelerating tensor primitives (TheRock nightly binaries)'
+arch=('x86_64')
+url='https://rocm.docs.amd.com/projects/hipTensor/en/latest/'
+license=('MIT')
+depends=('rocm-core' 'hip-runtime-amd' 'composable-kernel' 'glibc' 'libgcc' 'libstdc++')
+provides=("$_pkgname=$pkgver")
+conflicts=("$_pkgname")
+# GPU family of the SDK build, as listed on https://nightly.repo.amd.com/rocm/core/tarball/
+_amdgpu_family=gfx120X-all
+_tarball="therock-dist-linux-$_amdgpu_family-$pkgver.tar.gz"
+# Upstream's tarball carries no license file for this component
+_license_commit=0e3ed5a9a18a7afa2183ab9ca0e1618cb64b1b9a
+source=("https://nightly.repo.amd.com/rocm/core/tarball/$_tarball"
+        "$_pkgname-$_license_commit-LICENSE::https://raw.githubusercontent.com/ROCm/rocm-libraries/$_license_commit/projects/hiptensor/LICENSE")
+noextract=("$_tarball")
+sha256sums=('80be07d164ef87ac65b824837766ce9c53bb7ced1493ffef3bb567b018522bfe'
+            '479132176607cb5aeb1b7ad7e28790cedd9d323d6e8ab895df45a0121a70426d')
+# Upstream's binaries are packaged exactly as released
+options=(!strip !debug)
+
+# This package's share of the SDK tarball, relative to the SDK root. An entry
+# that names a directory takes everything below it, and `*` also matches `/`.
+_files=(
+  '.kpack/hiptensor_lib_*.kpack'
+  include/hiptensor
+  lib/cmake/hiptensor
+  'lib/libhiptensor.so*'
+)
+
+package() {
+  # bsdtar fails on a pattern that matches nothing, so a layout change in a
+  # newer nightly stops the build instead of quietly shrinking the package.
+  # Archive members are stored as ./path.
+  install -d "$pkgdir/opt/rocm"
+  bsdtar -xf "$srcdir/$_tarball" -C "$pkgdir/opt/rocm" --no-same-owner "${_files[@]/#/./}"
+
+  install -Dm644 "$srcdir/$_pkgname-$_license_commit-LICENSE" \
+    "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

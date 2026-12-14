@@ -1,0 +1,10 @@
+# Tarball paths that deliberately end up in no package's /opt/rocm.
+# Patterns follow the same rules as the _files arrays in the PKGBUILDs.
+
+[[skip]]
+reason = "ICD loader: /opt/rocm/lib is on the ld.so.conf path, so it would shadow the system libOpenCL"
+paths = ["lib/libOpenCL.so*"]
+
+[[relocated]]
+reason = "rocm-opencl-runtime installs the OpenCL ICD and ld.so configuration under /etc"
+paths = ["etc"]

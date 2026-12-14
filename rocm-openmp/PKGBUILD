@@ -1,0 +1,71 @@
+# Maintainer: Torsten Keßler <tpkessler at archlinux dot org>
+# Maintainer: Christian Heusel <gromit@archlinux.org>
+
+_pkgname=rocm-openmp
+pkgname=$_pkgname-therock-nightly
+pkgver=10.4.0a20261214
+pkgrel=1
+pkgdesc='Radeon Open Compute - OpenMP host runtime and GPU target offloading (TheRock nightly binaries)'
+arch=('x86_64')
+url='https://rocm.docs.amd.com/en/latest/reference/rocmcc.html'
+license=('Apache-2.0 WITH LLVM-exception')
+depends=(
+    'rocm-core'
+    'rocm-llvm'
+    'rocm-device-libs'
+    'hsa-rocr'
+    'glibc'
+    'libgcc'
+    'libstdc++'
+)
+optdepends=(
+    'rocm-flang: Fortran GPU offloading'
+    'python: gpurun'
+    'amdsmi: GPU topology for gpurun'
+)
+provides=("$_pkgname=$pkgver")
+conflicts=("$_pkgname")
+# GPU family of the SDK build, as listed on https://nightly.repo.amd.com/rocm/core/tarball/
+_amdgpu_family=gfx120X-all
+_tarball="therock-dist-linux-$_amdgpu_family-$pkgver.tar.gz"
+source=("https://nightly.repo.amd.com/rocm/core/tarball/$_tarball")
+noextract=("$_tarball")
+sha256sums=('80be07d164ef87ac65b824837766ce9c53bb7ced1493ffef3bb567b018522bfe')
+# Upstream's binaries are packaged exactly as released
+options=(staticlibs !strip !debug)
+
+# This package's share of the SDK tarball, relative to the SDK root. An entry
+# that names a directory takes everything below it, and `*` also matches `/`.
+# The rocm-llvm PKGBUILD excludes exactly these paths from lib/llvm; keep its
+# _openmp_files identical to this list.
+_files=(
+    lib/llvm/bin/gpurun
+    lib/llvm/bin/llvm-omp-kernel-replay
+    lib/llvm/bin/llvm-offload-device-info
+    lib/llvm/include/offload
+    lib/llvm/lib/cmake/openmp
+    'lib/llvm/lib/libLLVMOffload*.so*'
+    lib/llvm/lib/libarcher.so
+    'lib/llvm/lib/libgomp.so*'
+    lib/llvm/lib/libiomp5.so
+    lib/llvm/lib/libomp.so
+    'lib/llvm/lib/libomptarget.so*'
+    lib/llvm/lib/x86_64-unknown-linux-gnu/cmake/openmp
+    'lib/llvm/lib/x86_64-unknown-linux-gnu/libLLVMOffload*.so*'
+    'lib/llvm/lib/x86_64-unknown-linux-gnu/libarcher*'
+    'lib/llvm/lib/x86_64-unknown-linux-gnu/libgomp.so*'
+    lib/llvm/lib/x86_64-unknown-linux-gnu/libiomp5.so
+    'lib/llvm/lib/x86_64-unknown-linux-gnu/libomp*.so*'
+    lib/llvm/lib/amdgpu-amd-amdhsa/libompdevice.a
+    lib/llvm/lib/amdgpu-amd-amdhsa/libomptarget-amdgpu.bc
+    'lib/llvm/lib/clang/*/include/omp*.h'
+    'lib/llvm/lib/clang/*/finclude/flang/*/omp_lib*'
+)
+
+package() {
+    # bsdtar fails on a pattern that matches nothing, so a layout change in a
+    # newer nightly stops the build instead of quietly shrinking the package.
+    # Archive members are stored as ./path.
+    install -d "$pkgdir/opt/rocm"
+    bsdtar -xf "$srcdir/$_tarball" -C "$pkgdir/opt/rocm" --no-same-owner "${_files[@]/#/./}"
+}
