@@ -2,7 +2,7 @@
 
 _pkgname=hiptensor
 pkgname=$_pkgname-therock-nightly
-pkgver=10.4.0a20261214
+pkgver=10.4.0a20261217
 pkgrel=1
 pkgdesc='AMD’s C++ library for accelerating tensor primitives (TheRock nightly binaries)'
 arch=('x86_64')
@@ -15,11 +15,11 @@ conflicts=("$_pkgname")
 _amdgpu_family=gfx120X-all
 _tarball="therock-dist-linux-$_amdgpu_family-$pkgver.tar.gz"
 # Upstream's tarball carries no license file for this component
-_license_commit=0e3ed5a9a18a7afa2183ab9ca0e1618cb64b1b9a
+_license_commit=a3b9996c90c5d6d1eb04ed243ab3f98d7f6faa05
 source=("https://nightly.repo.amd.com/rocm/core/tarball/$_tarball"
         "$_pkgname-$_license_commit-LICENSE::https://raw.githubusercontent.com/ROCm/rocm-libraries/$_license_commit/projects/hiptensor/LICENSE")
 noextract=("$_tarball")
-sha256sums=('80be07d164ef87ac65b824837766ce9c53bb7ced1493ffef3bb567b018522bfe'
+sha256sums=('27fc4fdc8e2421ac30d2f55d0b14667816682ee41034892751db9f6432eac8c9'
             '479132176607cb5aeb1b7ad7e28790cedd9d323d6e8ab895df45a0121a70426d')
 # Upstream's binaries are packaged exactly as released
 options=(!strip !debug)

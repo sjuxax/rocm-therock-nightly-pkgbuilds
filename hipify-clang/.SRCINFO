@@ -1,6 +1,6 @@
 pkgbase = hipify-clang-therock-nightly
 	pkgdesc = Convert CUDA to Portable C++ Code (TheRock nightly binaries)
-	pkgver = 10.4.0a20261214
+	pkgver = 10.4.0a20261217
 	pkgrel = 1
 	url = https://rocm.docs.amd.com/projects/HIPIFY/en/latest
 	arch = x86_64
@@ -13,14 +13,14 @@ pkgbase = hipify-clang-therock-nightly
 	depends = perl
 	depends = rocm-core
 	depends = rocm-llvm
-	provides = hipify-clang=10.4.0a20261214
+	provides = hipify-clang=10.4.0a20261217
 	conflicts = hipify-clang
-	noextract = therock-dist-linux-gfx120X-all-10.4.0a20261214.tar.gz
+	noextract = therock-dist-linux-gfx120X-all-10.4.0a20261217.tar.gz
 	options = !strip
 	options = !debug
-	source = https://nightly.repo.amd.com/rocm/core/tarball/therock-dist-linux-gfx120X-all-10.4.0a20261214.tar.gz
-	source = hipify-clang-bb2b7c2eb2b36b187171aecd9d10ae4af028a284-LICENSE.txt::https://raw.githubusercontent.com/ROCm/HIPIFY/bb2b7c2eb2b36b187171aecd9d10ae4af028a284/LICENSE.txt
-	sha256sums = 80be07d164ef87ac65b824837766ce9c53bb7ced1493ffef3bb567b018522bfe
+	source = https://nightly.repo.amd.com/rocm/core/tarball/therock-dist-linux-gfx120X-all-10.4.0a20261217.tar.gz
+	source = hipify-clang-22f991168c275b2b5bb552eb84ad358be2d206f6-LICENSE.txt::https://raw.githubusercontent.com/ROCm/llvm-project/22f991168c275b2b5bb552eb84ad358be2d206f6/amd/hipify/LICENSE.txt
+	sha256sums = 27fc4fdc8e2421ac30d2f55d0b14667816682ee41034892751db9f6432eac8c9
 	sha256sums = 5932b14fabf42fd596f63f55fed4161edbfe585d356bb2bc4912e3cfdc442643
 
 pkgname = hipify-clang-therock-nightly

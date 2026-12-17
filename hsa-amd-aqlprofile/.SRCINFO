@@ -1,6 +1,6 @@
 pkgbase = hsa-amd-aqlprofile-therock-nightly
 	pkgdesc = Architected Queuing Language Profiling Library (TheRock nightly binaries)
-	pkgver = 10.4.0a20261214
+	pkgver = 10.4.0a20261217
 	pkgrel = 1
 	url = https://github.com/ROCm/rocm-systems
 	arch = x86_64
@@ -10,13 +10,13 @@ pkgbase = hsa-amd-aqlprofile-therock-nightly
 	depends = libgcc
 	depends = libstdc++
 	depends = rocm-core
-	provides = hsa-amd-aqlprofile=10.4.0a20261214
+	provides = hsa-amd-aqlprofile=10.4.0a20261217
 	conflicts = hsa-amd-aqlprofile
 	replaces = hsa-amd-aqlprofile-bin
-	noextract = therock-dist-linux-gfx120X-all-10.4.0a20261214.tar.gz
+	noextract = therock-dist-linux-gfx120X-all-10.4.0a20261217.tar.gz
 	options = !strip
 	options = !debug
-	source = https://nightly.repo.amd.com/rocm/core/tarball/therock-dist-linux-gfx120X-all-10.4.0a20261214.tar.gz
-	sha256sums = 80be07d164ef87ac65b824837766ce9c53bb7ced1493ffef3bb567b018522bfe
+	source = https://nightly.repo.amd.com/rocm/core/tarball/therock-dist-linux-gfx120X-all-10.4.0a20261217.tar.gz
+	sha256sums = 27fc4fdc8e2421ac30d2f55d0b14667816682ee41034892751db9f6432eac8c9
 
 pkgname = hsa-amd-aqlprofile-therock-nightly

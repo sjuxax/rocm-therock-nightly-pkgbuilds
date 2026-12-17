@@ -1,15 +1,15 @@
 pkgbase = rocm-llvm-therock-nightly
-	pkgver = 10.4.0a20261214
+	pkgver = 10.4.0a20261217
 	pkgrel = 1
 	url = https://rocm.docs.amd.com/en/latest/reference/rocmcc.html
 	arch = x86_64
-	noextract = therock-dist-linux-gfx120X-all-10.4.0a20261214.tar.gz
+	noextract = therock-dist-linux-gfx120X-all-10.4.0a20261217.tar.gz
 	options = staticlibs
 	options = !strip
 	options = !debug
-	source = https://nightly.repo.amd.com/rocm/core/tarball/therock-dist-linux-gfx120X-all-10.4.0a20261214.tar.gz
-	source = rocm-device-libs-5f9fa83246b2f012e9dc58cdfda116bbdd4e9df1-LICENSE.TXT::https://raw.githubusercontent.com/ROCm/llvm-project/5f9fa83246b2f012e9dc58cdfda116bbdd4e9df1/amd/device-libs/LICENSE.TXT
-	sha256sums = 80be07d164ef87ac65b824837766ce9c53bb7ced1493ffef3bb567b018522bfe
+	source = https://nightly.repo.amd.com/rocm/core/tarball/therock-dist-linux-gfx120X-all-10.4.0a20261217.tar.gz
+	source = rocm-device-libs-22f991168c275b2b5bb552eb84ad358be2d206f6-LICENSE.TXT::https://raw.githubusercontent.com/ROCm/llvm-project/22f991168c275b2b5bb552eb84ad358be2d206f6/amd/device-libs/LICENSE.TXT
+	sha256sums = 27fc4fdc8e2421ac30d2f55d0b14667816682ee41034892751db9f6432eac8c9
 	sha256sums = a4e8e3ba6e9255928a29d3085f929de402e61413cb0c49276e16b558effa8a2a
 
 pkgname = rocm-llvm-therock-nightly
@@ -25,7 +25,7 @@ pkgname = rocm-llvm-therock-nightly
 	optdepends = rocm-llvm-static: LLVM static libraries and CMake config
 	optdepends = rocm-llvm-tools: LLVM development tools
 	optdepends = rocm-openmp: OpenMP host runtime and GPU offloading
-	provides = rocm-llvm=2:10.4.0a20261214
+	provides = rocm-llvm=2:10.4.0a20261217
 	conflicts = rocm-llvm
 
 pkgname = rocm-llvm-libs-therock-nightly
@@ -35,7 +35,7 @@ pkgname = rocm-llvm-libs-therock-nightly
 	depends = glibc
 	depends = libgcc
 	depends = libstdc++
-	provides = rocm-llvm-libs=2:10.4.0a20261214
+	provides = rocm-llvm-libs=2:10.4.0a20261217
 	conflicts = rocm-llvm-libs
 
 pkgname = rocm-mlir-libs-therock-nightly
@@ -45,38 +45,38 @@ pkgname = rocm-mlir-libs-therock-nightly
 	depends = glibc
 	depends = libgcc
 	depends = libstdc++
-	provides = rocm-mlir-libs=2:10.4.0a20261214
+	provides = rocm-mlir-libs=2:10.4.0a20261217
 	conflicts = rocm-mlir-libs
 
 pkgname = rocm-llvm-tools-therock-nightly
 	pkgdesc = Radeon Open Compute - LLVM development tools (TheRock nightly binaries)
 	license = Apache-2.0 WITH LLVM-exception
-	depends = rocm-llvm-therock-nightly=10.4.0a20261214-1
+	depends = rocm-llvm-therock-nightly=10.4.0a20261217-1
 	depends = rocm-llvm-libs
 	depends = rocm-mlir-libs
-	provides = rocm-llvm-tools=2:10.4.0a20261214
+	provides = rocm-llvm-tools=2:10.4.0a20261217
 	conflicts = rocm-llvm-tools
 
 pkgname = rocm-llvm-headers-therock-nightly
 	pkgdesc = Radeon Open Compute - LLVM headers (TheRock nightly binaries)
 	license = Apache-2.0 WITH LLVM-exception
-	depends = rocm-llvm-therock-nightly=10.4.0a20261214-1
-	provides = rocm-llvm-headers=2:10.4.0a20261214
+	depends = rocm-llvm-therock-nightly=10.4.0a20261217-1
+	provides = rocm-llvm-headers=2:10.4.0a20261217
 	conflicts = rocm-llvm-headers
 
 pkgname = rocm-llvm-static-therock-nightly
 	pkgdesc = Radeon Open Compute - LLVM static libraries and CMake configuration (TheRock nightly binaries)
 	license = Apache-2.0 WITH LLVM-exception
-	depends = rocm-llvm-headers-therock-nightly=10.4.0a20261214-1
-	depends = rocm-llvm-tools-therock-nightly=10.4.0a20261214-1
+	depends = rocm-llvm-headers-therock-nightly=10.4.0a20261217-1
+	depends = rocm-llvm-tools-therock-nightly=10.4.0a20261217-1
 	optdepends = rocm-flang: find_package(Flang)
-	provides = rocm-llvm-static=2:10.4.0a20261214
+	provides = rocm-llvm-static=2:10.4.0a20261217
 	conflicts = rocm-llvm-static
 
 pkgname = rocm-flang-therock-nightly
 	pkgdesc = Radeon Open Compute - Fortran compiler (TheRock nightly binaries)
 	license = Apache-2.0 WITH LLVM-exception
-	depends = rocm-llvm-therock-nightly=10.4.0a20261214-1
+	depends = rocm-llvm-therock-nightly=10.4.0a20261217-1
 	depends = rocm-llvm-libs
 	depends = rocm-mlir-libs
 	depends = glibc
@@ -84,14 +84,14 @@ pkgname = rocm-flang-therock-nightly
 	depends = libquadmath
 	depends = libstdc++
 	optdepends = rocm-openmp: OpenMP GPU offloading from Fortran
-	provides = rocm-flang=2:10.4.0a20261214
+	provides = rocm-flang=2:10.4.0a20261217
 	conflicts = rocm-flang
 
 pkgname = rocm-device-libs-therock-nightly
 	pkgdesc = AMD specific device-side language runtime libraries (TheRock nightly binaries)
 	license = NCSA
 	depends = rocm-core
-	provides = rocm-device-libs=2:10.4.0a20261214
+	provides = rocm-device-libs=2:10.4.0a20261217
 	conflicts = rocm-device-libs
 
 pkgname = comgr-therock-nightly
@@ -102,5 +102,5 @@ pkgname = comgr-therock-nightly
 	depends = libstdc++
 	depends = rocm-core
 	depends = rocm-device-libs
-	provides = comgr=2:10.4.0a20261214
+	provides = comgr=2:10.4.0a20261217
 	conflicts = comgr

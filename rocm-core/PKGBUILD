@@ -4,7 +4,7 @@
 
 _pkgname=rocm-core
 pkgname=$_pkgname-therock-nightly
-pkgver=10.4.0a20261214
+pkgver=10.4.0a20261217
 pkgrel=1
 pkgdesc='AMD ROCm core package (version files) (TheRock nightly binaries)'
 arch=('x86_64')
@@ -26,7 +26,7 @@ source=("https://nightly.repo.amd.com/rocm/core/tarball/$_tarball"
         'rocm-profile.sh'
         'rocm.fish')
 noextract=("$_tarball")
-b2sums=('b2def072f11f045715b6f15dbfd2e23f22e4cabb2f516f894c13d1cec107dc78366630d61799514a0d34177474333e8ac462e5fe1118604465197f83f1a3755b'
+b2sums=('41d43f05e248402135517f806356ea8f18c29c26afdcb1dd8fd44535374851476b4469de748b618e1ace9492edd63573462c93e7238c914b80cb187fc52fe359'
         'd045c357d8e7e8a4840ab137404f12cd08419444ffc478046c13ed3bd13a5d33358c1443bf76ee571a7a062454e2bdda1a5507a70edbd001bce004f18775e4b2'
         '4372bcbe97d7c95d4918ad4beacc4fe9bfc8bfb8cafcf08d9ebbcba7df3e3bf535ff51f90c2d0f653858b0ae03b108ac3cb32b61b4ecac3abb609acc06be3ee3'
         '16bae84aeb429a298d548945860102be13b80b06f823abae13fd37a9d3b571de732f2e304fe67625520b414595fd070944dd29855b0405883d713b5a966c66b9')
