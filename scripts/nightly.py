@@ -15,11 +15,13 @@ written to a PKGBUILD without --commit, and every bump is journaled so
 
 import argparse
 import logging
+import os
 import shutil
 import subprocess
 import sys
 import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from pathlib import Path
 
@@ -36,6 +38,8 @@ log = logging.getLogger("nightly")
 SCRIPTS = Path(__file__).resolve().parent
 # every PKGBUILD carries the same version and GPU family; this one is read as the reference
 REFERENCE = "rocm-core"
+# Each makepkg spends its time decompressing the tarball on one core, so builds scale with cores
+DEFAULT_JOBS = min(8, os.cpu_count() or 1)
 
 
 def reference() -> pkgbuilds.Declared:
@@ -202,8 +206,9 @@ def cmd_rollback(args: argparse.Namespace) -> int:
     return 0
 
 
-def run_makepkg(directory: Path, log_file: Path, follow: bool) -> int:
-    """Build one PKGBUILD. makepkg's output goes to `log_file` and, with `follow`, to the terminal too."""
+def run_makepkg(directory: Path, log_file: Path, follow: bool, prefix: str = "") -> int:
+    """Build one PKGBUILD. makepkg's output goes to `log_file` and, with `follow`, to the terminal too,
+    each line behind `prefix`."""
     # --force:  an archive that exists but is out of date has to be replaced
     # --nodeps: package() only unpacks files, so the runtime depends need not be installed here
     # --clean:  the unpacked payload would otherwise pile up in BUILDDIR
@@ -217,30 +222,53 @@ def run_makepkg(directory: Path, log_file: Path, follow: bool) -> int:
         assert process.stdout is not None  # it is a pipe, as requested above
         for line in process.stdout:
             output.write(line)
-            sys.stdout.write(line)
-            sys.stdout.flush()
+            # Console.out prints verbatim and takes the console's lock, so lines of parallel
+            # builds do not run into each other
+            console.out(prefix + line, end="", highlight=False)
         return process.wait()
+
+
+def build_directory(directory: Path, logs: Path, args: argparse.Namespace) -> tuple[str, float]:
+    """Build one directory unless it is up to date. Returns the status and the seconds it took."""
+    # Skipping what is already built is what lets an interrupted run pick up where it stopped
+    if not args.force and checks.build_is_current(directory):
+        return "up to date", 0.0
+    if args.follow:
+        console.print(f"{directory.name}: building", highlight=False)
+    # With several builds at once, the name in front of a line says whose output it is
+    prefix = f"{directory.name}: " if args.jobs > 1 else ""
+    started = time.monotonic()
+    returncode = run_makepkg(directory, logs / f"{directory.name}.log", args.follow, prefix)
+    return ("OK" if returncode == 0 else "FAILED"), time.monotonic() - started
 
 
 def cmd_build(args: argparse.Namespace) -> int:
     directories = pkgbuilds.converted_dirs(only=args.only)
     logs = work_dir(args) / "build-logs"
     logs.mkdir(parents=True, exist_ok=True)
+    # makepkg downloads a missing tarball itself, but parallel builds would all write the same file
+    current = reference()
+    if not local_tarball(current.family, current.pkgver).exists():
+        sdk.fetch(current.family, current.pkgver, pkgbuilds.makepkg_config()["SRCDEST"])
+
     failed = []
-    for index, directory in enumerate(directories, 1):
-        label = f"[{index:02d}/{len(directories):02d}] {directory.name}"
-        # Skipping what is already built is what lets an interrupted run pick up where it stopped
-        if not args.force and checks.build_is_current(directory):
-            console.print(f"{label}: up to date", highlight=False)
-            continue
-        if args.follow:
-            console.print(f"{label}: building", highlight=False)
-        started = time.monotonic()
-        returncode = run_makepkg(directory, logs / f"{directory.name}.log", args.follow)
-        status = "OK" if returncode == 0 else "FAILED"
-        console.print(f"{label}: {status} ({time.monotonic() - started:.0f}s)", highlight=False)
-        if returncode:
-            failed.append(directory.name)
+    # Threads are enough: each one only waits for its makepkg process
+    with ThreadPoolExecutor(max_workers=args.jobs) as executor:
+        futures = {executor.submit(build_directory, directory, logs, args): directory for directory in directories}
+        try:
+            # The number counts finished directories; with parallel builds they finish out of order
+            for finished, future in enumerate(as_completed(futures), 1):
+                name = futures[future].name
+                status, seconds = future.result()
+                took = "" if status == "up to date" else f" ({seconds:.0f}s)"
+                console.print(f"[{finished:02d}/{len(directories):02d}] {name}: {status}{took}", highlight=False)
+                if status == "FAILED":
+                    failed.append(name)
+        except BaseException:
+            # On Ctrl-C the running makepkgs get the signal from the terminal themselves. What is
+            # still queued must not start, or leaving the `with` block would wait for all of it.
+            executor.shutdown(wait=False, cancel_futures=True)
+            raise
     if failed:
         log.error("failed: %s (logs in %s)", " ".join(failed), logs)
     return len(failed)
@@ -400,6 +428,13 @@ def cmd_update(args: argparse.Namespace) -> int:
     return cmd_verify(args)
 
 
+def job_count(text: str) -> int:
+    jobs = int(text)
+    if jobs < 1:
+        raise argparse.ArgumentTypeError("needs at least 1")
+    return jobs
+
+
 def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(message)s", handlers=[RichHandler(show_path=False)])
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -409,7 +444,7 @@ def main() -> int:
     def add(name: str, handler, help_text: str) -> argparse.ArgumentParser:
         sub = commands.add_parser(name, help=help_text)
         sub.set_defaults(handler=handler, only=None, version=None, commit=False, plain=False, keep=False,
-                         tree=None, table=False, force=False, follow=False)
+                         tree=None, table=False, force=False, follow=False, jobs=DEFAULT_JOBS)
         return sub
 
     def with_selection(sub: argparse.ArgumentParser) -> None:
@@ -424,6 +459,8 @@ def main() -> int:
     def with_build_options(sub: argparse.ArgumentParser) -> None:
         sub.add_argument("--force", action="store_true", help="rebuild packages that are already up to date")
         sub.add_argument("--follow", action="store_true", help="show makepkg's output while it runs")
+        sub.add_argument("-j", "--jobs", type=job_count, metavar="N", default=DEFAULT_JOBS,
+                         help=f"packages to build at the same time (default: {DEFAULT_JOBS})")
 
     add("latest", cmd_latest, "show the current and the newest upstream version")
     with_version(add("fetch", cmd_fetch, "download the tarball into makepkg's SRCDEST"))

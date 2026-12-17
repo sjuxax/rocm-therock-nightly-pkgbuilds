@@ -50,6 +50,11 @@ what is left.
 - `--follow` prints makepkg's output as it runs. It is uncoloured, because
   makepkg sees a pipe. The same text goes to `build-logs/<directory>.log` in
   the work directory with or without the flag.
+- `--jobs N` (`-j`) sets how many packages build at the same time; the default
+  is 8, or the number of CPUs if that is lower. Every build decompresses the
+  whole tarball on one core, so the speed-up is close to N. Status lines then
+  appear in the order builds finish, numbered by how many are done, and
+  `--follow` puts the directory name in front of each line of output.
 
 ## Publishing a nightly
 

@@ -40,7 +40,7 @@ To stay on one nightly, point `Server` at its release instead of `latest`:
 
 ```sh
 uv run scripts/nightly.py fetch      # tarball into makepkg's SRCDEST, ~3 GB
-uv run scripts/nightly.py build      # makepkg in every directory, ~25 s each
+uv run scripts/nightly.py build      # makepkg in every directory, 8 at a time
 uv run scripts/nightly.py verify     # packages against the tarball
 ```
 
