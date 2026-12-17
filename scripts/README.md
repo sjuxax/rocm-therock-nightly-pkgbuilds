@@ -24,7 +24,7 @@ also a subcommand of its own.
 | `fetch`     | Downloads the tarball into makepkg's `SRCDEST`, resuming a partial download.                    |
 | `preflight` | Matches every `_files` array against the tarball's listing. No build needed, takes ~20 s.       |
 | `bump`      | Rewrites `pkgver`, the tarball checksum and the `_license_commit` pins, then `.SRCINFO`.        |
-| `build`     | Runs `makepkg` in every converted directory, one status line per package.                       |
+| `build`     | Runs `makepkg` where the packages are missing or out of date, one status line per package.      |
 | `verify`    | Compares the built archives with the extracted tarball (see below).                             |
 
 Not part of `update`:
@@ -36,6 +36,20 @@ Not part of `update`:
 | `publish`  | Uploads packages and database as a GitHub release tagged with the nightly's version.               |
 | `srcinfo`  | Regenerates `.SRCINFO` after a PKGBUILD was edited by hand.                                        |
 | `rollback` | Restores the PKGBUILDs the last `bump --commit` replaced, from `.nightly/journal/`.                |
+
+## Interrupted and repeated builds
+
+`build`, and so `update`, skips a directory whose packages are already built.
+"Built" means every archive in `PKGDEST` is complete and its `.BUILDINFO`
+records the checksum of the PKGBUILD now on disk. A bump changes `pkgver` and
+the tarball checksum in every PKGBUILD, so a new nightly rebuilds everything,
+while rerunning after an interruption or after fixing one PKGBUILD only builds
+what is left.
+
+- `--force` rebuilds regardless.
+- `--follow` prints makepkg's output as it runs. It is uncoloured, because
+  makepkg sees a pipe. The same text goes to `build-logs/<directory>.log` in
+  the work directory with or without the flag.
 
 ## Publishing a nightly
 

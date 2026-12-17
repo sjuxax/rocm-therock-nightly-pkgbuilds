@@ -202,22 +202,44 @@ def cmd_rollback(args: argparse.Namespace) -> int:
     return 0
 
 
+def run_makepkg(directory: Path, log_file: Path, follow: bool) -> int:
+    """Build one PKGBUILD. makepkg's output goes to `log_file` and, with `follow`, to the terminal too."""
+    # --force:  an archive that exists but is out of date has to be replaced
+    # --nodeps: package() only unpacks files, so the runtime depends need not be installed here
+    # --clean:  the unpacked payload would otherwise pile up in BUILDDIR
+    command = ["makepkg", "--force", "--cleanbuild", "--clean", "--nodeps", "--log"]
+    with log_file.open("w") as output:
+        if not follow:
+            return subprocess.run(command, cwd=directory, stdin=subprocess.DEVNULL, stdout=output,
+                                  stderr=subprocess.STDOUT).returncode
+        process = subprocess.Popen(command, cwd=directory, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                   stderr=subprocess.STDOUT, text=True, errors="replace")
+        assert process.stdout is not None  # it is a pipe, as requested above
+        for line in process.stdout:
+            output.write(line)
+            sys.stdout.write(line)
+            sys.stdout.flush()
+        return process.wait()
+
+
 def cmd_build(args: argparse.Namespace) -> int:
     directories = pkgbuilds.converted_dirs(only=args.only)
     logs = work_dir(args) / "build-logs"
     logs.mkdir(parents=True, exist_ok=True)
     failed = []
     for index, directory in enumerate(directories, 1):
+        label = f"[{index:02d}/{len(directories):02d}] {directory.name}"
+        # Skipping what is already built is what lets an interrupted run pick up where it stopped
+        if not args.force and checks.build_is_current(directory):
+            console.print(f"{label}: up to date", highlight=False)
+            continue
+        if args.follow:
+            console.print(f"{label}: building", highlight=False)
         started = time.monotonic()
-        # --nodeps: package() only unpacks files, so the runtime depends need not be installed here
-        # --clean:  the unpacked payload would otherwise pile up in BUILDDIR
-        with (logs / f"{directory.name}.log").open("w") as output:
-            result = subprocess.run(["makepkg", "--force", "--cleanbuild", "--clean", "--nodeps", "--log"],
-                                    cwd=directory, stdin=subprocess.DEVNULL, stdout=output, stderr=subprocess.STDOUT)
-        status = "OK" if result.returncode == 0 else "FAILED"
-        console.print(f"[{index:02d}/{len(directories):02d}] {directory.name}: {status} "
-                      f"({time.monotonic() - started:.0f}s)", highlight=False)
-        if result.returncode:
+        returncode = run_makepkg(directory, logs / f"{directory.name}.log", args.follow)
+        status = "OK" if returncode == 0 else "FAILED"
+        console.print(f"{label}: {status} ({time.monotonic() - started:.0f}s)", highlight=False)
+        if returncode:
             failed.append(directory.name)
     if failed:
         log.error("failed: %s (logs in %s)", " ".join(failed), logs)
@@ -387,7 +409,7 @@ def main() -> int:
     def add(name: str, handler, help_text: str) -> argparse.ArgumentParser:
         sub = commands.add_parser(name, help=help_text)
         sub.set_defaults(handler=handler, only=None, version=None, commit=False, plain=False, keep=False,
-                         tree=None, table=False)
+                         tree=None, table=False, force=False, follow=False)
         return sub
 
     def with_selection(sub: argparse.ArgumentParser) -> None:
@@ -398,6 +420,10 @@ def main() -> int:
 
     def with_commit(sub: argparse.ArgumentParser, what: str) -> None:
         sub.add_argument("--commit", action="store_true", help=what)
+
+    def with_build_options(sub: argparse.ArgumentParser) -> None:
+        sub.add_argument("--force", action="store_true", help="rebuild packages that are already up to date")
+        sub.add_argument("--follow", action="store_true", help="show makepkg's output while it runs")
 
     add("latest", cmd_latest, "show the current and the newest upstream version")
     with_version(add("fetch", cmd_fetch, "download the tarball into makepkg's SRCDEST"))
@@ -416,7 +442,9 @@ def main() -> int:
     sub.add_argument("entry", nargs="?", help="journal entry (default: the latest)")
     with_commit(sub, "actually restore")
 
-    with_selection(add("build", cmd_build, "run makepkg in every converted directory"))
+    sub = add("build", cmd_build, "run makepkg where the packages are missing or out of date")
+    with_selection(sub)
+    with_build_options(sub)
 
     sub = add("verify", cmd_verify, "compare the built packages with the tarball")
     sub.add_argument("--tree", type=Path, help="an already extracted tarball to compare against")
@@ -442,6 +470,7 @@ def main() -> int:
     sub = add("update", cmd_update, "fetch, preflight, bump, build and verify in one go")
     with_version(sub)
     with_commit(sub, "do it; without this only the planned bump is shown")
+    with_build_options(sub)
     sub.add_argument("--plain", action="store_true", help="line-oriented output for narrow terminals")
 
     args = parser.parse_args()

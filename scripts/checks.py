@@ -97,6 +97,25 @@ def _archive_member(archive: Path, name: str) -> bytes:
     return subprocess.run(["bsdtar", "-xOf", str(archive), name], capture_output=True, check=True).stdout
 
 
+def build_is_current(directory: Path) -> bool:
+    """True when every archive of this PKGBUILD exists, is complete and was built from the PKGBUILD on disk.
+
+    makepkg records the PKGBUILD's sha256 in .BUILDINFO. A new nightly changes pkgver and the
+    tarball checksum, so it changes that hash as well.
+    """
+    digest = hashlib.sha256((directory / "PKGBUILD").read_bytes()).hexdigest()
+    for archive in pkgbuilds.package_archives(directory):
+        if not archive.exists():
+            return False
+        # An interrupted makepkg leaves a truncated archive. .BUILDINFO is stored first and still
+        # reads fine from it; only listing the whole archive notices the missing tail.
+        listing = subprocess.run(["bsdtar", "-tf", str(archive)], capture_output=True)
+        buildinfo = subprocess.run(["bsdtar", "-xOf", str(archive), ".BUILDINFO"], capture_output=True)
+        if listing.returncode or f"pkgbuild_sha256sum = {digest}".encode() not in buildinfo.stdout:
+            return False
+    return True
+
+
 def _unescape(name: str) -> str:
     return re.sub(r"\\([0-7]{3})", lambda m: chr(int(m.group(1), 8)), name)
 
