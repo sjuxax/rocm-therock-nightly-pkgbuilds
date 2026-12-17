@@ -56,6 +56,12 @@ class Declared:
         return self.file_arrays.get(EXCLUDE_ARRAY, [])
 
 
+def pinned_repository(source: str) -> str | None:
+    """`owner/repo` for a source entry that fetches a file at a pinned GitHub commit, else None."""
+    match = re.search(r"raw\.githubusercontent\.com/([^/]+/[^/]+)/", source)
+    return match.group(1) if match else None
+
+
 def converted_dirs(root: Path = ROOT, only: list[str] | None = None) -> list[Path]:
     """Directories whose PKGBUILD repackages the nightly tarball."""
     dirs = []

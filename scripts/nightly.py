@@ -89,7 +89,7 @@ def preflight(path: Path, args: argparse.Namespace) -> int:
     members = sdk.listing(path, work_dir(args))
     declared = [pkgbuilds.declared(d) for d in pkgbuilds.converted_dirs(only=args.only)]
     exceptions = checks.load_exceptions(SCRIPTS / "unpackaged.toml")
-    return checks.preflight(declared, members, exceptions)
+    return checks.preflight(declared, members, exceptions, sdk.pinned_commits(path))
 
 
 def _license_file_checksums(url: str, cache: Path) -> dict[str, str]:
@@ -152,7 +152,7 @@ def bump(family: str, version: str, args: argparse.Namespace) -> int:
             elif "raw.githubusercontent.com/" in source:
                 # a license file pinned to the commit this SDK was built from
                 url = source.split("::", 1)[1]
-                repository = "/".join(url.split("/")[3:5])
+                repository = pkgbuilds.pinned_repository(source)
                 if repository not in pins:
                     log.error("%s: the tarball manifest pins no commit for %s", directory.name, repository)
                     return 1

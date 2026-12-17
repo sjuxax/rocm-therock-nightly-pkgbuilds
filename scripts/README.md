@@ -61,7 +61,7 @@ has a `_files` array of bsdtar patterns, relative to the SDK root:
 - `*` also matches `/`, so pin globs to a file name prefix (`lib/libfoo.so*`);
 - bsdtar fails on a pattern that matches nothing, which is deliberate.
 
-`preflight` reports three things, and `update` refuses to bump while any of
+`preflight` reports four things, and `update` refuses to bump while any of
 them is non-empty:
 
 - **patterns that match nothing**: upstream removed or renamed something;
@@ -70,6 +70,11 @@ them is non-empty:
 - **tarball paths no PKGBUILD claims**: new files. Add them to the `_files` of
   the component they belong to, write a new PKGBUILD, or list them in
   `unpackaged.toml` with the reason they are left out.
+- **license sources from a repository the tarball was not built from**: a
+  PKGBUILD fetches its license file from a repository that
+  `share/therock/therock_manifest.json` no longer pins, usually because
+  upstream folded the component into another repository. Point the source URL
+  at the file's new home; `bump` fills in the commit and checksum.
 
 `rocm-llvm` is the one split PKGBUILD. It takes all of `lib/llvm` except the
 OpenMP runtime, which `rocm-openmp` packages: its `_exclude_files` has to stay

@@ -46,13 +46,19 @@ def _show(title: str, lines: list[str], limit: int = 25) -> None:
 
 
 def preflight(declared: list[pkgbuilds.Declared], members: list[sdk.Member],
-              exceptions: list[tuple[str, re.Pattern]]) -> int:
-    """Find tarball paths no PKGBUILD claims, paths claimed twice, and patterns that match nothing."""
+              exceptions: list[tuple[str, re.Pattern]], pins: dict[str, str]) -> int:
+    """Find tarball paths no PKGBUILD claims, paths claimed twice, patterns that match nothing,
+    and license sources whose repository the tarball's manifest (`pins`) no longer names."""
     files = [m.path for m in members if m.kind != "dir"]
     all_paths = [m.path for m in members]
     owners: dict[str, list[str]] = defaultdict(list)
     dead = []
+    unpinned = []
     for pkg in declared:
+        for source in pkg.sources:
+            repository = pkgbuilds.pinned_repository(source)
+            if repository and repository not in pins:
+                unpinned.append(f"{pkg.name}: {repository}")
         excludes = [sdk.compile_pattern(p) for p in pkg.excludes]
         for pattern in pkg.includes:
             rx = sdk.compile_pattern(pattern)
@@ -69,9 +75,10 @@ def preflight(declared: list[pkgbuilds.Declared], members: list[sdk.Member],
     _show("patterns that match nothing in the tarball", dead)
     _show("paths claimed by more than one PKGBUILD", shared)
     _show("tarball paths no PKGBUILD claims", _grouped(unclaimed))
+    _show("license sources from a repository the tarball was not built from", unpinned)
     console.print(f"preflight: {len(files)} tarball files, {len(owners)} claimed, "
                   f"{len(files) - len(owners) - len(unclaimed)} deliberately unpackaged, {len(unclaimed)} unclaimed")
-    return len(dead) + len(shared) + len(unclaimed)
+    return len(dead) + len(shared) + len(unclaimed) + len(unpinned)
 
 
 def _grouped(paths: list[str], depth: int = 3) -> list[str]:
