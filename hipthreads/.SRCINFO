@@ -1,6 +1,6 @@
 pkgbase = hipthreads-therock-nightly
 	pkgdesc = C++ std::thread-like API to launch and manage GPU threads with HIP (TheRock nightly binaries)
-	pkgver = 10.4.0a20261217
+	pkgver = 10.4.0a20261221
 	pkgrel = 1
 	url = https://github.com/ROCm/rocm-libraries/tree/develop/projects/hipthreads
 	arch = x86_64
@@ -8,15 +8,15 @@ pkgbase = hipthreads-therock-nightly
 	depends = rocm-core
 	depends = hip-runtime-amd
 	depends = libhipcxx
-	provides = hipthreads=10.4.0a20261217
+	provides = hipthreads=10.4.0a20261221
 	conflicts = hipthreads
-	noextract = therock-dist-linux-gfx120X-all-10.4.0a20261217.tar.gz
+	noextract = therock-dist-linux-gfx120X-all-10.4.0a20261221.tar.gz
 	options = staticlibs
 	options = !strip
 	options = !debug
-	source = https://nightly.repo.amd.com/rocm/core/tarball/therock-dist-linux-gfx120X-all-10.4.0a20261217.tar.gz
-	source = hipthreads-a3b9996c90c5d6d1eb04ed243ab3f98d7f6faa05-LICENSE.txt::https://raw.githubusercontent.com/ROCm/rocm-libraries/a3b9996c90c5d6d1eb04ed243ab3f98d7f6faa05/projects/hipthreads/LICENSE.txt
-	sha256sums = 27fc4fdc8e2421ac30d2f55d0b14667816682ee41034892751db9f6432eac8c9
+	source = https://nightly.repo.amd.com/rocm/core/tarball/therock-dist-linux-gfx120X-all-10.4.0a20261221.tar.gz
+	source = hipthreads-47c7f44caf2477c7140fc4f486b53cc3369d4baf-LICENSE.txt::https://raw.githubusercontent.com/ROCm/rocm-libraries/47c7f44caf2477c7140fc4f486b53cc3369d4baf/projects/hipthreads/LICENSE.txt
+	sha256sums = be8f39b5b8e63bac455a6c74a8e9b4084b137f7911abe73e459d3f367bf3e34d
 	sha256sums = f77d8792fb642fbe1e0cc782850708bcfdadbc2811f1e8af4de9f9db21dddfb4
 
 pkgname = hipthreads-therock-nightly

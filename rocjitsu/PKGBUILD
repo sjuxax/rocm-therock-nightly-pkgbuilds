@@ -3,7 +3,7 @@
 
 _pkgname=rocjitsu
 pkgname=$_pkgname-therock-nightly
-pkgver=10.4.0a20261217
+pkgver=10.4.0a20261221
 pkgrel=1
 pkgdesc='An emulation toolkit for running AMD GPU applications on simulated or real hardware (TheRock nightly binaries)'
 arch=('x86_64')
@@ -17,11 +17,11 @@ conflicts=("$_pkgname")
 _amdgpu_family=gfx120X-all
 _tarball="therock-dist-linux-$_amdgpu_family-$pkgver.tar.gz"
 # Upstream's tarball carries no license file for this component
-_license_commit=8084833513c17c18bea56e79af204b14c18d4d04
+_license_commit=12678c7cba9ab0f214859ba0c0b7921e22bba3eb
 source=("https://nightly.repo.amd.com/rocm/core/tarball/$_tarball"
         "$_pkgname-$_license_commit-LICENSE.md::https://raw.githubusercontent.com/ROCm/rocm-systems/$_license_commit/emulation/rocjitsu/LICENSE.md")
 noextract=("$_tarball")
-sha256sums=('27fc4fdc8e2421ac30d2f55d0b14667816682ee41034892751db9f6432eac8c9'
+sha256sums=('be8f39b5b8e63bac455a6c74a8e9b4084b137f7911abe73e459d3f367bf3e34d'
             '3fc8ebe6f964f855d3402b28c8e6d1758bc740393131b11d91fe8b57afa34579')
 # Upstream's binaries are packaged exactly as released
 options=(!strip !debug)

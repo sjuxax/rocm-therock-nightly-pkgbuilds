@@ -4,7 +4,7 @@
 
 _pkgname=rocm-smi-lib
 pkgname=$_pkgname-therock-nightly
-pkgver=10.4.0a20261217
+pkgver=10.4.0a20261221
 pkgrel=1
 pkgdesc='ROCm System Management Interface Library (TheRock nightly binaries)'
 arch=('x86_64')
@@ -18,7 +18,7 @@ _amdgpu_family=gfx120X-all
 _tarball="therock-dist-linux-$_amdgpu_family-$pkgver.tar.gz"
 source=("https://nightly.repo.amd.com/rocm/core/tarball/$_tarball")
 noextract=("$_tarball")
-sha256sums=('27fc4fdc8e2421ac30d2f55d0b14667816682ee41034892751db9f6432eac8c9')
+sha256sums=('be8f39b5b8e63bac455a6c74a8e9b4084b137f7911abe73e459d3f367bf3e34d')
 # Upstream's binaries are packaged exactly as released
 options=(!strip !debug)
 

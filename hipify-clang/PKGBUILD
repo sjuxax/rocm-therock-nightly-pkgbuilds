@@ -3,7 +3,7 @@
 
 _pkgname=hipify-clang
 pkgname=$_pkgname-therock-nightly
-pkgver=10.4.0a20261217
+pkgver=10.4.0a20261221
 pkgrel=1
 pkgdesc='Convert CUDA to Portable C++ Code (TheRock nightly binaries)'
 arch=('x86_64')
@@ -17,11 +17,11 @@ _amdgpu_family=gfx120X-all
 _tarball="therock-dist-linux-$_amdgpu_family-$pkgver.tar.gz"
 # Upstream's tarball carries no license file for this component. HIPIFY is
 # developed inside ROCm's llvm-project fork; the standalone repository is archived.
-_license_commit=22f991168c275b2b5bb552eb84ad358be2d206f6
+_license_commit=a8cc917579aff30af7576b295b88026223deefcf
 source=("https://nightly.repo.amd.com/rocm/core/tarball/$_tarball"
         "$_pkgname-$_license_commit-LICENSE.txt::https://raw.githubusercontent.com/ROCm/llvm-project/$_license_commit/amd/hipify/LICENSE.txt")
 noextract=("$_tarball")
-sha256sums=('27fc4fdc8e2421ac30d2f55d0b14667816682ee41034892751db9f6432eac8c9'
+sha256sums=('be8f39b5b8e63bac455a6c74a8e9b4084b137f7911abe73e459d3f367bf3e34d'
             '5932b14fabf42fd596f63f55fed4161edbfe585d356bb2bc4912e3cfdc442643')
 # Upstream's binaries are packaged exactly as released
 options=(!strip !debug)

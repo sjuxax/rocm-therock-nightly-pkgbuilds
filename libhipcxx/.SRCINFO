@@ -1,6 +1,6 @@
 pkgbase = libhipcxx-therock-nightly
 	pkgdesc = Header-only C++ standard library for HIP host and device code (TheRock nightly binaries)
-	pkgver = 10.4.0a20261217
+	pkgver = 10.4.0a20261221
 	pkgrel = 1
 	url = https://github.com/ROCm/libhipcxx
 	arch = any
@@ -8,14 +8,14 @@ pkgbase = libhipcxx-therock-nightly
 	license = MIT
 	depends = rocm-core
 	depends = hip-runtime-amd
-	provides = libhipcxx=10.4.0a20261217
+	provides = libhipcxx=10.4.0a20261221
 	conflicts = libhipcxx
-	noextract = therock-dist-linux-gfx120X-all-10.4.0a20261217.tar.gz
+	noextract = therock-dist-linux-gfx120X-all-10.4.0a20261221.tar.gz
 	options = !strip
 	options = !debug
-	source = https://nightly.repo.amd.com/rocm/core/tarball/therock-dist-linux-gfx120X-all-10.4.0a20261217.tar.gz
+	source = https://nightly.repo.amd.com/rocm/core/tarball/therock-dist-linux-gfx120X-all-10.4.0a20261221.tar.gz
 	source = libhipcxx-3bf46261f98345edb028c5d715a148cea822371b-LICENSE.TXT::https://raw.githubusercontent.com/ROCm/libhipcxx/3bf46261f98345edb028c5d715a148cea822371b/LICENSE.TXT
-	sha256sums = 27fc4fdc8e2421ac30d2f55d0b14667816682ee41034892751db9f6432eac8c9
+	sha256sums = be8f39b5b8e63bac455a6c74a8e9b4084b137f7911abe73e459d3f367bf3e34d
 	sha256sums = 9ee2cae049d12b3c0f21c435c6f4516ecfb7cca4f5901aa8a40017a7c3192eed
 
 pkgname = libhipcxx-therock-nightly

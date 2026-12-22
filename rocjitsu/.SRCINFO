@@ -1,6 +1,6 @@
 pkgbase = rocjitsu-therock-nightly
 	pkgdesc = An emulation toolkit for running AMD GPU applications on simulated or real hardware (TheRock nightly binaries)
-	pkgver = 10.4.0a20261217
+	pkgver = 10.4.0a20261221
 	pkgrel = 1
 	url = https://github.com/ROCm/rocm-systems/tree/develop/emulation/rocjitsu
 	arch = x86_64
@@ -11,14 +11,14 @@ pkgbase = rocjitsu-therock-nightly
 	depends = rocm-core
 	depends = zlib
 	optdepends = python: rocjitsu-pretranslate.py
-	provides = rocjitsu=10.4.0a20261217
+	provides = rocjitsu=10.4.0a20261221
 	conflicts = rocjitsu
-	noextract = therock-dist-linux-gfx120X-all-10.4.0a20261217.tar.gz
+	noextract = therock-dist-linux-gfx120X-all-10.4.0a20261221.tar.gz
 	options = !strip
 	options = !debug
-	source = https://nightly.repo.amd.com/rocm/core/tarball/therock-dist-linux-gfx120X-all-10.4.0a20261217.tar.gz
-	source = rocjitsu-8084833513c17c18bea56e79af204b14c18d4d04-LICENSE.md::https://raw.githubusercontent.com/ROCm/rocm-systems/8084833513c17c18bea56e79af204b14c18d4d04/emulation/rocjitsu/LICENSE.md
-	sha256sums = 27fc4fdc8e2421ac30d2f55d0b14667816682ee41034892751db9f6432eac8c9
+	source = https://nightly.repo.amd.com/rocm/core/tarball/therock-dist-linux-gfx120X-all-10.4.0a20261221.tar.gz
+	source = rocjitsu-12678c7cba9ab0f214859ba0c0b7921e22bba3eb-LICENSE.md::https://raw.githubusercontent.com/ROCm/rocm-systems/12678c7cba9ab0f214859ba0c0b7921e22bba3eb/emulation/rocjitsu/LICENSE.md
+	sha256sums = be8f39b5b8e63bac455a6c74a8e9b4084b137f7911abe73e459d3f367bf3e34d
 	sha256sums = 3fc8ebe6f964f855d3402b28c8e6d1758bc740393131b11d91fe8b57afa34579
 
 pkgname = rocjitsu-therock-nightly

@@ -1,6 +1,6 @@
 pkgbase = rocm-openmp-therock-nightly
 	pkgdesc = Radeon Open Compute - OpenMP host runtime and GPU target offloading (TheRock nightly binaries)
-	pkgver = 10.4.0a20261217
+	pkgver = 10.4.0a20261221
 	pkgrel = 1
 	url = https://rocm.docs.amd.com/en/latest/reference/rocmcc.html
 	arch = x86_64
@@ -15,13 +15,13 @@ pkgbase = rocm-openmp-therock-nightly
 	optdepends = rocm-flang: Fortran GPU offloading
 	optdepends = python: gpurun
 	optdepends = amdsmi: GPU topology for gpurun
-	provides = rocm-openmp=10.4.0a20261217
+	provides = rocm-openmp=10.4.0a20261221
 	conflicts = rocm-openmp
-	noextract = therock-dist-linux-gfx120X-all-10.4.0a20261217.tar.gz
+	noextract = therock-dist-linux-gfx120X-all-10.4.0a20261221.tar.gz
 	options = staticlibs
 	options = !strip
 	options = !debug
-	source = https://nightly.repo.amd.com/rocm/core/tarball/therock-dist-linux-gfx120X-all-10.4.0a20261217.tar.gz
-	sha256sums = 27fc4fdc8e2421ac30d2f55d0b14667816682ee41034892751db9f6432eac8c9
+	source = https://nightly.repo.amd.com/rocm/core/tarball/therock-dist-linux-gfx120X-all-10.4.0a20261221.tar.gz
+	sha256sums = be8f39b5b8e63bac455a6c74a8e9b4084b137f7911abe73e459d3f367bf3e34d
 
 pkgname = rocm-openmp-therock-nightly

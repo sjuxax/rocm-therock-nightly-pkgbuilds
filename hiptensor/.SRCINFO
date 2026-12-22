@@ -1,6 +1,6 @@
 pkgbase = hiptensor-therock-nightly
 	pkgdesc = AMD’s C++ library for accelerating tensor primitives (TheRock nightly binaries)
-	pkgver = 10.4.0a20261217
+	pkgver = 10.4.0a20261221
 	pkgrel = 1
 	url = https://rocm.docs.amd.com/projects/hipTensor/en/latest/
 	arch = x86_64
@@ -11,14 +11,14 @@ pkgbase = hiptensor-therock-nightly
 	depends = glibc
 	depends = libgcc
 	depends = libstdc++
-	provides = hiptensor=10.4.0a20261217
+	provides = hiptensor=10.4.0a20261221
 	conflicts = hiptensor
-	noextract = therock-dist-linux-gfx120X-all-10.4.0a20261217.tar.gz
+	noextract = therock-dist-linux-gfx120X-all-10.4.0a20261221.tar.gz
 	options = !strip
 	options = !debug
-	source = https://nightly.repo.amd.com/rocm/core/tarball/therock-dist-linux-gfx120X-all-10.4.0a20261217.tar.gz
-	source = hiptensor-a3b9996c90c5d6d1eb04ed243ab3f98d7f6faa05-LICENSE::https://raw.githubusercontent.com/ROCm/rocm-libraries/a3b9996c90c5d6d1eb04ed243ab3f98d7f6faa05/projects/hiptensor/LICENSE
-	sha256sums = 27fc4fdc8e2421ac30d2f55d0b14667816682ee41034892751db9f6432eac8c9
+	source = https://nightly.repo.amd.com/rocm/core/tarball/therock-dist-linux-gfx120X-all-10.4.0a20261221.tar.gz
+	source = hiptensor-47c7f44caf2477c7140fc4f486b53cc3369d4baf-LICENSE::https://raw.githubusercontent.com/ROCm/rocm-libraries/47c7f44caf2477c7140fc4f486b53cc3369d4baf/projects/hiptensor/LICENSE
+	sha256sums = be8f39b5b8e63bac455a6c74a8e9b4084b137f7911abe73e459d3f367bf3e34d
 	sha256sums = 479132176607cb5aeb1b7ad7e28790cedd9d323d6e8ab895df45a0121a70426d
 
 pkgname = hiptensor-therock-nightly
